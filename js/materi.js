@@ -4,11 +4,10 @@
    1) Guru jalan masuk dari kiri -> sapa "Siap?" -> Dito jawab "Siap, Ibu Rara!"
    2) Guru jelasin tiap majas lewat balon kata -> di akhir nanya "Paham?"
       -> murid jawab pakai balon katanya sendiri (nunjukin dia paham)
-   3) Dalam 1 bagian slide jalan SENDIRI. Bagian selesai -> tombol
-      "Lanjutkan" (& "Sebelumnya") muncul untuk masuk bagian berikutnya.
-      Stop (jeda kapan saja, lanjut dari posisi terakhir) di semua bagian,
-      Ulang di bagian 1-4.
-   4) Bagian terakhir -> tombol "Lanjut ke Video" -> pindah ke video.html
+   3) Slide jalan SENDIRI terus sampai habis (gak ada tombol Lanjutkan).
+      Yang belum paham: Stop (jeda), Sebelumnya (mundur 1 slide), atau
+      Ulang (ulangi bagian itu dari awal).
+   4) Slide terakhir selesai -> tombol "Lanjut ke Video" -> pindah ke video.html
       (alur belajar: Materi -> Video -> Kuis -> Game)
 
    POSE (otomatis + bisa diatur per baris dialog lewat "reaksi"):
@@ -369,9 +368,9 @@ function bacaBaris(baris) {
    LANGKAH = semua "slide" berurutan (1 slide = 1 kalimat 1 tokoh). Kuncinya
    sama dengan kunci VOICE_OVER:
      "sapaan", "sapaan-murid", "<majas>-<baris>", "<majas>-tanya", "<majas>-jawab"
-   BAGIAN = slide dikelompokkan. Dalam 1 bagian slide jalan SENDIRI (otomatis
-   pindah setelah suaranya selesai). Di akhir bagian berhenti & menunggu tombol
-   "Lanjutkan" ditekan untuk masuk ke bagian berikutnya.
+   BAGIAN = slide dikelompokkan. Slide jalan SENDIRI terus (juga pindah
+   bagian). Bagian dipakai untuk titik progres & tombol Ulang (ulangi bagian
+   yang sedang diputar dari slide pertamanya).
      dari/sampai : kunci slide pertama & terakhir bagian itu
      tombol      : tombol tambahan selama bagian ini: "ulang" (ulangi bagian
                    dari awal) & "stop" (jeda / putar lagi)
@@ -402,7 +401,7 @@ const JEDA_ANTAR_SLIDE = 1400;
    ========================================================================== */
 let idxBagian = 0;
 let idxLangkah = 0;
-let bagianSelesai = false; // semua slide bagian ini sudah diputar -> tunggu "Lanjutkan"
+let bagianSelesai = false; // semua slide materi sudah diputar -> tombol "Lanjut ke Video"
 let dijeda = false;        // tombol Stop ditekan
 let guruSudahMasuk = false;
 let suaraNyala = true;
@@ -1107,8 +1106,8 @@ function tampilkanPapan(nama) {
    10) PUTAR SLIDE & BAGIAN
    -------------------------------------------------------------------------
    mulaiBagian(i) -> slide pertama bagian i diputar. Tiap slide selesai
-   ngomong -> langkahSelesai() -> slide berikutnya jalan sendiri. Slide
-   terakhir bagian selesai -> berhenti, tombol "Lanjutkan" menyala.
+   ngomong -> langkahSelesai() -> slide berikutnya jalan sendiri (juga ke
+   bagian berikutnya). Slide terakhir selesai -> tombol "Lanjut ke Video".
    ========================================================================== */
 /** contoh terakhir di papan tulis dari 1 majas (tetap tampil waktu guru bertanya "paham?") */
 function papanTerakhir(majas) {
@@ -1143,11 +1142,16 @@ function mulaiBagian(i) {
 }
 
 function langkahSelesai() {
-  if (idxLangkah < BAGIAN[idxBagian].akhir) {
+  if (idxLangkah < LANGKAH.length - 1) {
+    // materi jalan TERUS, juga dari 1 bagian ke bagian berikutnya
     idxLangkah++;
+    if (idxLangkah > BAGIAN[idxBagian].akhir) {
+      idxBagian++;
+      renderProgress();
+    }
     renderLangkah();
   } else {
-    bagianSelesai = true; // tunggu tombol "Lanjutkan"
+    bagianSelesai = true; // slide terakhir selesai -> tombol "Lanjut ke Video"
     aturTombol();
   }
 }
@@ -1252,7 +1256,8 @@ function aturTombol() {
 
   // Sebelumnya SELALU ada (kecuali di slide pertama) -> yang belum paham
   // bisa mundur 1 slide kapan saja, juga selagi slide jalan sendiri.
-  // Lanjutkan cuma muncul waktu berhenti nunggu klik.
+  // Gak ada tombol "Lanjutkan" (materi jalan terus); cuma "Lanjut ke Video"
+  // yang muncul setelah slide terakhir selesai.
   // Sebelumnya pakai visibility -> tempatnya tetap, tata letak gak geser.
   const bisaSebelumnya = idxLangkah > 0;
   btnPrev.disabled = !bisaSebelumnya;
@@ -1260,24 +1265,20 @@ function aturTombol() {
   btnAction.disabled = !bagianSelesai;
   btnAction.hidden = !bagianSelesai;
   btnAction.classList.toggle("is-siap", bagianSelesai); // berdenyut: "ayo tekan aku"
-  btnAction.innerHTML = idxLangkah === LANGKAH.length - 1
-    ? 'Lanjut ke Video <i class="fa-solid fa-clapperboard"></i>'
-    : 'Lanjutkan <i class="fa-solid fa-arrow-right"></i>';
+  btnAction.innerHTML = 'Lanjut ke Video <i class="fa-solid fa-clapperboard"></i>';
 }
 
 /* ==========================================================================
    11) TOMBOL
    ========================================================================== */
-// Lanjutkan: cuma menyala setelah 1 bagian selesai diputar
+// Lanjut ke Video: cuma muncul setelah slide terakhir materi selesai
 btnAction.addEventListener("click", () => {
   if (!bagianSelesai) return;
   playPop();
-  if (idxBagian < BAGIAN.length - 1) mulaiBagian(idxBagian + 1);
-  else window.location.href = "video.html"; // alur: Materi -> Video -> Kuis -> Game
+  window.location.href = "video.html"; // alur: Materi -> Video -> Kuis -> Game
 });
 
-// Sebelumnya: mundur 1 SLIDE saja, lalu materi tetap jalan sendiri sampai
-// akhir bagian (Lanjutkan cuma muncul di akhir bagian). Bisa ditekan
+// Sebelumnya: mundur 1 SLIDE saja, lalu materi tetap jalan sendiri. Bisa ditekan
 // berkali-kali; boleh mundur sampai ke bagian sebelumnya.
 btnPrev.addEventListener("click", () => {
   if (idxLangkah === 0 || guru.el.classList.contains("is-masuk")) return;
