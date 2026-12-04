@@ -120,11 +120,18 @@
       <div class="comic-progress" id="comicProgress"></div>
 
       <div class="comic-controls-right">
+        <!-- Ulang & Stop: cuma muncul di bagian penjelasan (lihat BAGIAN di js/materi.js) -->
+        <button class="comic-btn comic-btn-ghost btn-kontrol" id="btnUlang" type="button" title="Ulangi bagian ini dari awal" hidden>
+          <i class="fa-solid fa-rotate-right"></i> <span class="btn-label">Ulang</span>
+        </button>
+        <button class="comic-btn comic-btn-ghost btn-kontrol" id="btnStop" type="button" title="Hentikan sementara / putar lagi" hidden>
+          <i class="fa-solid fa-pause"></i> <span class="btn-label">Stop</span>
+        </button>
         <button class="comic-btn comic-btn-mute" id="btnMute" title="Nyalakan/matikan suara">
           <i class="fa-solid fa-volume-high" id="muteIcon"></i>
         </button>
-        <button class="comic-btn comic-btn-primary" id="btnAction">
-          Siap! <i class="fa-solid fa-arrow-right"></i>
+        <button class="comic-btn comic-btn-primary" id="btnAction" disabled>
+          Lanjutkan <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>

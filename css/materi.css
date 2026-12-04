@@ -461,3 +461,31 @@ body.kamera .comic-controls{ position:relative; z-index:6; }
 @media (max-width:600px){
   .papan-mulai{ font-size:4.3cqw; top:64%; }
 }
+
+/* ==========================================================================
+   TOMBOL ULANG & STOP + "Lanjutkan" berdenyut setelah 1 bagian selesai
+   (alur per bagian, lihat BAGIAN di js/materi.js)
+   ========================================================================== */
+.btn-kontrol{ padding:0 18px; }
+.btn-kontrol.is-jeda{ background:var(--yellow); color:var(--ink); } /* lagi di-Stop -> tombol "Putar" menonjol */
+#btnAction.is-siap{ animation:denyutSiap 1.3s ease-in-out infinite; }
+#btnAction.is-siap:hover, #btnAction.is-siap:active{ animation:none; }
+@keyframes denyutSiap{
+  0%, 100%{ box-shadow:4px 4px 0 var(--ink), 0 0 0 0 rgba(255,212,59,.75); }
+  50%{ box-shadow:4px 4px 0 var(--ink), 0 0 0 10px rgba(255,212,59,0); }
+}
+@media (prefers-reduced-motion: reduce){ #btnAction.is-siap{ animation:none; } }
+
+/* HP / tablet berdiri: tombol Ulang & Stop cukup ikon (bulat) biar muat 1 baris */
+@media (max-width:820px), (orientation:portrait) and (max-width:1100px){
+  .btn-kontrol{ width:50px; padding:0; justify-content:center; }
+  .btn-kontrol .btn-label{ display:none; }
+}
+@media (max-width:480px){
+  .btn-kontrol{ width:42px; height:42px; }
+  .comic-controls-right .comic-btn-mute{ width:42px; height:42px; }
+  .comic-controls-right{ gap:6px; }
+  #btnAction{ padding:0 14px; }
+  #btnPrev{ padding:0 14px; }
+  #btnPrev .btn-label{ display:none; } /* cukup panah */
+}

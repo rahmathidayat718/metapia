@@ -1,10 +1,13 @@
 /* ==========================================================================
    METAPIA — materi.js
-   Alurnya (konsep komik):
+   Alurnya (konsep komik), dibagi jadi 10 BAGIAN (lihat BAGIAN di bawah):
    1) Guru jalan masuk dari kiri -> sapa "Siap?" -> Dito jawab "Siap, Ibu Rara!"
    2) Guru jelasin tiap majas lewat balon kata -> di akhir nanya "Paham?"
-      -> Dito jawab pakai balon katanya sendiri (nunjukin dia paham)
-   3) Majas terakhir -> tombol "Lanjut ke Video" -> pindah ke video.html
+      -> murid jawab pakai balon katanya sendiri (nunjukin dia paham)
+   3) Dalam 1 bagian slide jalan SENDIRI. Bagian selesai -> tombol
+      "Lanjutkan" untuk masuk bagian berikutnya. Bagian penjelasan punya
+      tombol Ulang & Stop (jeda kapan saja, lanjut dari posisi terakhir).
+   4) Bagian terakhir -> tombol "Lanjut ke Video" -> pindah ke video.html
       (alur belajar: Materi -> Video -> Kuis -> Game)
 
    POSE (otomatis + bisa diatur per baris dialog lewat "reaksi"):
@@ -100,20 +103,20 @@ const DAFTAR_MAJAS = [
         reaksi: [[0, "ide", 1800]],
       },
       {
-        teks: "Contohnya, daripada berkata \"Dia pintar sekali.\", kita bisa berkata \"Dia adalah bintang kelas.\" Lebih menarik didengar, bukan?",
+        teks: "Contohnya, daripada berkata \"Dia pintar sekali\", kita bisa berkata \"Dia adalah bintang kelas\". Lebih menarik didengar, bukan?",
         papan: "biasa-vs-majas",
         reaksi: [[1, "malu", 2300], [2, "tepuk", 2900], [0, "senang", 3200]],
       },
     ],
     tanya: "Sudah paham apa itu majas?",
-    jawabanMurid: "Paham, Bu! Majas itu gaya bahasa yang memakai kata-kata kiasan!",
+    jawabanMurid: "Paham, Bu. Majas itu gaya bahasa yang memakai kata-kata kiasan.",
   },
   {
     nama: "Jenis-jenis Majas",
     kategori: "Pengantar",
     dialog: [
       {
-        teks: "Majas ada beberapa jenis. Hari ini kita belajar *tiga jenis majas* yaitu metafora, personifikasi, dan hiperbola!",
+        teks: "Majas ada beberapa jenis. Hari ini kita belajar *tiga jenis majas*, yaitu metafora, personifikasi, dan hiperbola.",
         reaksi: [[3, "tepuk", 2600], [1, "tepuk", 2800], [2, "tepuk", 3000], [0, "senang", 3200]],
       },
       {
@@ -128,7 +131,7 @@ const DAFTAR_MAJAS = [
     kategori: "Jenis 1",
     dialog: [
       {
-        teks: "Yang pertama *metafora*! Metafora adalah majas yang memakai *kata lain atau simbol* untuk menggantikan makna sebenarnya.",
+        teks: "Yang pertama *metafora*. Metafora adalah majas yang memakai *kata lain atau simbol* untuk menggantikan makna sebenarnya.",
         reaksi: [[2, "bingung", 2400]],
       },
       {
@@ -140,29 +143,29 @@ const DAFTAR_MAJAS = [
       },
       {
         oleh: 2, // Bima salah paham dulu
-        teks: "Hah? Bintang? Maksudnya Sari itu bintang yang di langit, Bu?",
+        teks: "Hah! Bintang? Maksudnya Sari itu bintang yang di langit, Bu?",
         selesai: "bingung",
         reaksi: [[1, "malu", 0, 0], ["guru", "kaget", 1300, 1000], ["guru", "tertawa", 2400, 0], [0, "senang", 2600]],
       },
       {
-        teks: "Bukan, Bima! Kalau bintangnya bintang sungguhan, jadinya lucu seperti ini...",
+        teks: "Bukan, Bima. Kalau bintangnya bintang sungguhan, jadinya lucu seperti ini ....",
         papan: "bintang-harfiah",
         reaksi: [[2, "tertawa", 2400, 0], [0, "senang", 2800]],
       },
       {
-        teks: "*Bintang kelas* artinya *murid yang paling pintar*. Seperti Sari yang nilainya selalu bagus!",
+        teks: "*Bintang kelas* artinya *murid yang paling pintar*, seperti Sari yang nilainya selalu bagus.",
         papan: "bintang-makna", // pose "bicara": tangan menadah ke papan
         reaksi: [[1, "bangga", 1400, 0], [2, "tepuk", 2100], [3, "tepuk", 2300], [0, "senang", 2600]],
       },
     ],
-    jawabanMurid: "Paham, Bu! Bintang kelas artinya murid paling pintar, bukan bintang di langit!",
+    jawabanMurid: "Paham, Bu. Bintang kelas artinya murid paling pintar, bukan bintang di langit.",
   },
   {
     nama: "Personifikasi",
     kategori: "Jenis 2",
     dialog: [
       {
-        teks: "Yang kedua adalah *personifikasi*! Personifikasi adalah majas yang membuat *benda mati* seolah-olah bisa berbuat dan merasa *seperti manusia*.",
+        teks: "Yang kedua adalah *personifikasi*. Personifikasi adalah majas yang membuat *benda mati* seolah-olah bisa berbuat dan merasa *seperti manusia*.",
         reaksi: [[2, "bingung", 2400]],
       },
       {
@@ -173,14 +176,14 @@ const DAFTAR_MAJAS = [
         reaksi: [[3, "tepuk", 1000, 2600], [0, "ide", 1800], [2, "tertawa", 3000]],
       },
     ],
-    jawabanMurid: "Aku paham! Personifikasi membuat benda mati seolah-olah bisa berbuat seperti manusia!",
+    jawabanMurid: "Aku paham. Personifikasi membuat benda mati seolah-olah bisa berbuat seperti manusia.",
   },
   {
     nama: "Hiperbola",
     kategori: "Jenis 3",
     dialog: [
       {
-        teks: "Yang ketiga sekaligus yang terakhir adalah *hiperbola*! Hiperbola adalah majas yang *melebih-lebihkan* sesuatu supaya terdengar lebih hebat dan lebih kuat.",
+        teks: "Yang ketiga sekaligus yang terakhir adalah *hiperbola*. Hiperbola adalah majas yang *melebih-lebihkan* sesuatu supaya terdengar lebih hebat dan lebih kuat.",
         reaksi: [[2, "tertawa", 2400], [0, "senang", 2800]],
       },
       {
@@ -190,7 +193,7 @@ const DAFTAR_MAJAS = [
         reaksi: [[2, "tertawa", 2200], [1, "tepuk", 2600], [0, "senang", 2900]],
       },
     ],
-    jawabanMurid: "Paham sekali! Hiperbola itu melebih-lebihkan, seperti \"PR-ku segunung\"!",
+    jawabanMurid: "Paham sekali. Hiperbola itu melebih-lebihkan, seperti \"PR-ku segunung\".",
     papanJawaban: "pr-segunung",
   },
   {
@@ -203,7 +206,7 @@ const DAFTAR_MAJAS = [
         reaksi: [[1, "tepuk", 1400, 0], [2, "tepuk", 1600, 0], [3, "tepuk", 1800, 0], [0, "senang", 2000, 0]],
       },
       {
-        teks: "Supaya makin paham, ayo kita tonton video majas! Tekan tombol \"Lanjut ke Video\" di bawah, ya.",
+        teks: "Supaya makin paham, ayo kita tonton video majas. Tekan tombol \"Lanjut ke Video\" di bawah, ya!",
         reaksi: [[0, "senang", 1600], [3, "tepuk", 1900]],
       },
     ],
@@ -249,7 +252,7 @@ const ADEGAN = {
       <span class="kerlip" style="left:10%;bottom:12%;animation-delay:.3s">✨</span>
       <span class="kerlip" style="right:12%;top:8%;animation-delay:.6s">✨</span>
     </div>
-    <div class="adegan-label is-benar">Bintang kelas artinya murid paling pintar ✅</div>`,
+    <div class="adegan-label is-benar">Bintang kelas artinya murid paling pintar. ✅</div>`,
 
   // PENGANTAR: kalimat biasa (datar) -> kalimat bermajas (hidup)
   "biasa-vs-majas": `
@@ -261,12 +264,12 @@ const ADEGAN = {
       <div class="panah-ubah">⬇️ <span>memakai majas</span></div>
       <div class="kartu-kalimat is-majas">
         <small>Kalimat bermajas 🤩</small>
-        <b>“Dia adalah bintang kelas!”</b>
+        <b>“Dia adalah bintang kelas.”</b>
         <span class="kerlip" style="right:4%;top:-14%">⭐</span>
         <span class="kerlip" style="left:3%;bottom:-12%;animation-delay:.5s">✨</span>
       </div>
     </div>
-    <div class="adegan-label is-benar">Majas membuat kalimat lebih hidup dan menarik ✅</div>`,
+    <div class="adegan-label is-benar">Majas membuat kalimat lebih hidup dan menarik. ✅</div>`,
 
   // PERSONIFIKASI: tiupan angin ala kartun (kepala bulat berpipi kembung +
   // ekor pusaran angin) "berbisik" ke telinga Keke (karakter asli)
@@ -359,22 +362,53 @@ function bacaBaris(baris) {
   return typeof baris === "string" ? { teks: baris } : baris;
 }
 
-/** langkah terakhir 1 bagian materi: dialog guru (+2 kalau ada pertanyaan
-    "paham?": 1 langkah guru bertanya, 1 langkah murid menjawab) */
-function langkahTerakhir(majas) {
-  return majas.dialog.length - 1 + (majas.jawabanMurid ? 2 : 0);
-}
+/* ==========================================================================
+   2c) LANGKAH & BAGIAN
+   -------------------------------------------------------------------------
+   LANGKAH = semua "slide" berurutan (1 slide = 1 kalimat 1 tokoh). Kuncinya
+   sama dengan kunci VOICE_OVER:
+     "sapaan", "sapaan-murid", "<majas>-<baris>", "<majas>-tanya", "<majas>-jawab"
+   BAGIAN = slide dikelompokkan. Dalam 1 bagian slide jalan SENDIRI (otomatis
+   pindah setelah suaranya selesai). Di akhir bagian berhenti & menunggu tombol
+   "Lanjutkan" ditekan untuk masuk ke bagian berikutnya.
+     dari/sampai : kunci slide pertama & terakhir bagian itu
+     tombol      : tombol tambahan selama bagian ini: "ulang" (ulangi bagian
+                   dari awal) & "stop" (jeda / putar lagi)
+   ========================================================================== */
+const LANGKAH = [{ kunci: "sapaan", jenis: "sapaan" }, { kunci: "sapaan-murid", jenis: "sapaan-murid" }];
+DAFTAR_MAJAS.forEach((majas, m) => {
+  majas.dialog.forEach((_, d) => LANGKAH.push({ kunci: `${m}-${d}`, jenis: "dialog", m, d }));
+  if (majas.jawabanMurid) {
+    LANGKAH.push({ kunci: `${m}-tanya`, jenis: "tanya", m });
+    LANGKAH.push({ kunci: `${m}-jawab`, jenis: "jawab", m });
+  }
+});
+const posLangkah = (kunci) => LANGKAH.findIndex((l) => l.kunci === kunci);
+
+const BAGIAN = [
+  { nama: "Pembukaan", dari: "sapaan", sampai: "sapaan-murid" },
+  { nama: "Pengertian Majas", dari: "0-0", sampai: "0-1", tombol: ["ulang"] },
+  { nama: "Percakapan", dari: "0-tanya", sampai: "0-jawab" },
+  { nama: "Jenis-jenis Majas", dari: "1-0", sampai: "1-1", tombol: ["ulang", "stop"] },
+  { nama: "Metafora", dari: "2-0", sampai: "2-4", tombol: ["ulang", "stop"] },
+  { nama: "Percakapan Metafora", dari: "2-tanya", sampai: "2-jawab" },
+  { nama: "Personifikasi", dari: "3-0", sampai: "3-1", tombol: ["ulang", "stop"] },
+  { nama: "Percakapan Personifikasi", dari: "3-tanya", sampai: "3-jawab" },
+  { nama: "Hiperbola", dari: "4-0", sampai: "4-1", tombol: ["ulang", "stop"] },
+  { nama: "Percakapan & Penutup", dari: "4-tanya", sampai: "5-1" },
+].map((b) => ({ ...b, awal: posLangkah(b.dari), akhir: posLangkah(b.sampai) }));
+
+/* jeda (ms) setelah 1 slide selesai sebelum slide berikutnya jalan sendiri */
+const JEDA_ANTAR_SLIDE = 1400;
 
 /* ==========================================================================
    3) STATE
    ========================================================================== */
-const TAHAP = { INTRO: "intro", KONTEN: "konten" };
-let tahap = TAHAP.INTRO;
-// intro: murid baru menjawab sapaan setelah tombol ditekan (kasih jeda buat
-// guru di kelas nanya ke siswa dulu)
-let introDijawab = false;
-let idxMajas = 0;
-let idxDialog = 0;
+let idxBagian = 0;
+let idxLangkah = 0;
+let bagianSelesai = false; // semua slide bagian ini sudah diputar -> tunggu "Lanjutkan"
+let dijeda = false;        // tombol Stop ditekan
+let guruSudahMasuk = false;
 let suaraNyala = true;
 
 let pembicaraAktif = null; // siapa yang lagi ngetik (guru / dito), null = gak ada
@@ -393,6 +427,8 @@ const elAudienceRow = document.getElementById("audienceRow");
 const btnPrev = document.getElementById("btnPrev");
 const btnAction = document.getElementById("btnAction");
 const btnMute = document.getElementById("btnMute");
+const btnUlang = document.getElementById("btnUlang");
+const btnStop = document.getElementById("btnStop");
 const muteIcon = document.getElementById("muteIcon");
 
 /* ==========================================================================
@@ -739,6 +775,8 @@ function bicara(siapa, teks, opsi = {}) {
   }
   // tanpa voice over: huruf per huruf + suara "tik"
   function ketikBiasa() {
+    // tombol Stop -> berhenti di sini, dilanjutkan dari huruf ini waktu diputar lagi
+    if (dijeda) { if (pembicaraAktif) pembicaraAktif.lanjut = ketikBiasa; return; }
     if (!tulisSatu()) return selesaiNgetik();
     if (n++ % 2 === 0) playTick(siapa !== "guru");
     timerKetik = setTimeout(ketikBiasa, 26);
@@ -754,6 +792,16 @@ function bicara(siapa, teks, opsi = {}) {
     if (!jalan) return ketikBiasa(); // suara gagal -> ketik biasa
     const akhir = vo.segmen[vo.segmen.length - 1][1];
     (function ikutiSuara() {
+      if (dijeda) {
+        // tombol Stop -> suara berhenti di posisinya, diputar lagi dari situ
+        pemutarVO.pause();
+        pembicaraAktif.lanjut = () => {
+          if (!suaraNyala) return selesaiNgetik(); // suara dimatikan selama jeda
+          pemutarVO.play().catch(() => {});
+          ikutiSuara();
+        };
+        return;
+      }
       const t = pemutarVO.currentTime;
       const target = Math.floor(progresVO(vo, t) * totalHuruf);
       while (ditulis < target && tulisSatu());
@@ -801,10 +849,38 @@ function selesaiNgetik() {
   const poseSelesai = selesai || p.pose.selesai;
   p.timerPose = setTimeout(() => p.tokoh.gantiPose(poseSelesai), tahan);
 
-  // giliran berikutnya (mis. Dito jawab) setelah jeda sebentar
+  // slide berikutnya jalan sendiri setelah jeda sebentar (kalau gak lagi di-Stop;
+  // kalau di-Stop, dijalankan waktu diputar lagi -> lanjutkanPutar)
   if (lalu) {
     giliranBerikut = lalu;
-    timerGiliran = setTimeout(jalankanGiliranBerikut, 700);
+    if (!dijeda) timerGiliran = setTimeout(jalankanGiliranBerikut, JEDA_ANTAR_SLIDE);
+  }
+}
+
+/* ==========================================================================
+   8b) STOP (JEDA) & PUTAR LAGI
+   ========================================================================== */
+function jedaPutar() {
+  if (dijeda) return;
+  dijeda = true;
+  // suara & ketikan berhenti di tempat (loop ketik menyimpan fungsi lanjutnya
+  // sendiri di pembicaraAktif.lanjut). Jeda antar slide ditahan.
+  pemutarVO.pause();
+  hentikanMulut();
+  clearTimeout(timerGiliran);
+  aturTombol();
+}
+function lanjutkanPutar() {
+  if (!dijeda) return;
+  dijeda = false;
+  aturTombol();
+  if (pembicaraAktif) {
+    mulaiMulut(PEMBICARA[pembicaraAktif.siapa].tokoh, pembicaraAktif.poseNgomong);
+    const fn = pembicaraAktif.lanjut;
+    pembicaraAktif.lanjut = null;
+    if (fn) fn(); // (kalau rekaman belum mulai, nanti jalan sendiri)
+  } else if (giliranBerikut) {
+    timerGiliran = setTimeout(jalankanGiliranBerikut, 500);
   }
 }
 
@@ -850,10 +926,6 @@ function hentikanSemua() {
   pembicaraAktif = null;
 }
 
-/** true kalau masih ada yang ngomong / nunggu giliran -> klik = skip dulu */
-function lagiAdaYangNgomong() {
-  return pembicaraAktif !== null || giliranBerikut !== null;
-}
 function skip() {
   if (pembicaraAktif) selesaiNgetik();
   else if (giliranBerikut) jalankanGiliranBerikut();
@@ -1036,67 +1108,100 @@ function tampilkanPapan(nama) {
 }
 
 /* ==========================================================================
-   10) RENDER TIAP TAHAP
+   10) PUTAR SLIDE & BAGIAN
+   -------------------------------------------------------------------------
+   mulaiBagian(i) -> slide pertama bagian i diputar. Tiap slide selesai
+   ngomong -> langkahSelesai() -> slide berikutnya jalan sendiri. Slide
+   terakhir bagian selesai -> berhenti, tombol "Lanjutkan" menyala.
    ========================================================================== */
-/**
- * langsung = true -> guru sudah berdiri di kelas (datang lewat menu, lalu
- * tombol "Mulai Belajar" di papan ditekan): gak ada animasi jalan masuk,
- * langsung menyapa.
- */
-function renderIntro(langsung = false) {
-  renderProgress();
-  tulisJudul("Ayo Belajar!");
-
-  if (!langsung) {
-    guru.el.classList.add("is-masuk");
-    playMasuk();
+/** contoh terakhir di papan tulis dari 1 majas (tetap tampil waktu guru bertanya "paham?") */
+function papanTerakhir(majas) {
+  for (let i = majas.dialog.length - 1; i >= 0; i--) {
+    const b = bacaBaris(majas.dialog[i]);
+    if (b.papan) return b.papan;
   }
-
-  // tunggu guru selesai jalan masuk, baru ngomong. Dito jawab nanti,
-  // setelah tombol "Siap!" ditekan
-  introDijawab = false;
-  setTimeout(() => {
-    guru.el.classList.remove("is-masuk");
-    bicara("guru", SAPAAN_GURU, { vo: "sapaan" });
-  }, langsung ? 250 : 1350);
-
-  btnPrev.disabled = true;
-  btnAction.innerHTML = 'Siap! <i class="fa-solid fa-arrow-right"></i>';
+  return null;
 }
 
-function renderKonten() {
-  const majas = DAFTAR_MAJAS[idxMajas];
-  const diPromptPaham = idxDialog === majas.dialog.length;
-  const diJawabMurid = idxDialog > majas.dialog.length;
-  const diMajasTerakhir = idxMajas === DAFTAR_MAJAS.length - 1;
-  const diLangkahTerakhir = diMajasTerakhir && idxDialog >= langkahTerakhir(majas);
-
+function mulaiBagian(i) {
+  hentikanSemua();
+  idxBagian = i;
+  idxLangkah = BAGIAN[i].awal;
+  bagianSelesai = false;
+  dijeda = false;
   renderProgress();
-  tulisJudul(majas.nama, majas.kategori);
-  bersihkanReaksi();
-  // rekaman 2 langkah berikutnya diunduh duluan (bagian ini & awal bagian berikutnya)
-  muatVODuluan(`${idxMajas}-${idxDialog + 1}`, `${idxMajas}-${idxDialog + 2}`, `${idxMajas}-tanya`, `${idxMajas}-jawab`, `${idxMajas + 1}-0`);
+  aturTombol();
 
-  if (diPromptPaham) {
-    // guru nanya, murid jawab di langkah berikutnya (setelah tombol ditekan).
-    // Papan tulis contoh terakhir tetap ditampilkan biar bisa dilihat lagi.
+  if (!guruSudahMasuk) {
+    // pertama kali (datang dari Beranda): guru jalan masuk dulu, baru menyapa
+    guruSudahMasuk = true;
+    guru.el.classList.add("is-masuk");
+    playMasuk();
+    setTimeout(() => {
+      guru.el.classList.remove("is-masuk");
+      renderLangkah();
+    }, 1350);
+    return;
+  }
+  renderLangkah();
+}
+
+function langkahSelesai() {
+  if (idxLangkah < BAGIAN[idxBagian].akhir) {
+    idxLangkah++;
+    renderLangkah();
+  } else {
+    bagianSelesai = true; // tunggu tombol "Lanjutkan"
+    aturTombol();
+  }
+}
+
+/** putar slide ke-idxLangkah */
+function renderLangkah() {
+  const L = LANGKAH[idxLangkah];
+  const lalu = langkahSelesai;
+  bersihkanReaksi();
+  // rekaman beberapa slide ke depan diunduh duluan biar gak nunggu
+  muatVODuluan(...LANGKAH.slice(idxLangkah + 1, idxLangkah + 4).map((l) => l.kunci));
+
+  if (L.jenis === "sapaan") {
+    tulisJudul("Ayo Belajar!");
+    tampilkanPapan(null);
     aturKamera(null);
-    bicara("guru", `Bagaimana, teman-teman? ${majas.tanya || `Sudah paham tentang ${majas.nama.toLowerCase()}?`}`, { vo: `${idxMajas}-tanya` });
+    bicara("guru", SAPAAN_GURU, { vo: "sapaan", lalu });
+    return;
+  }
+  if (L.jenis === "sapaan-murid") {
+    tulisJudul("Ayo Belajar!");
+    tampilkanPapan(null);
+    pilihMurid(0);
+    aturKamera({ ke: 0, skala: 1.15 });
+    bicara("murid", SAPAAN_MURID, { vo: "sapaan-murid", lalu });
+    jadwalReaksi([[3, "tepuk", 900], [1, "tepuk", 1100], [2, "tepuk", 1300]]);
+    return;
+  }
+
+  const majas = DAFTAR_MAJAS[L.m];
+  tulisJudul(majas.nama, majas.kategori);
+
+  if (L.jenis === "tanya") {
+    // contoh terakhir tetap di papan biar bisa dilihat lagi
+    tampilkanPapan(papanTerakhir(majas));
+    aturKamera(null);
+    bicara("guru", `Bagaimana, teman-teman? ${majas.tanya || `Sudah paham tentang ${majas.nama.toLowerCase()}?`}`, { vo: `${L.m}-tanya`, lalu });
     // murid yang nanti menjawab ANGKAT TANGAN dulu ("Aku, Bu!"), ditahan
     // sampai gilirannya ngomong. (Dito: telunjuk ke atas, Keke: angkat tangan)
-    jadwalReaksi([[penjawab(idxMajas), "angkat", 1700, 0]]);
-    btnAction.innerHTML = 'Paham! <i class="fa-solid fa-thumbs-up"></i>';
-  } else if (diJawabMurid) {
+    jadwalReaksi([[penjawab(L.m), "angkat", 1700, 0]]);
+  } else if (L.jenis === "jawab") {
     // contoh tetap di papan (atau diganti contoh dari jawaban murid)
-    if (majas.papanJawaban) tampilkanPapan(majas.papanJawaban);
-    const i = penjawab(idxMajas);
+    tampilkanPapan(majas.papanJawaban || papanTerakhir(majas));
+    const i = penjawab(L.m);
     pilihMurid(i);
     aturKamera({ ke: i, skala: 1.15 });
-    bicara("murid", majas.jawabanMurid, { pose: "ide", vo: `${idxMajas}-jawab` });
+    bicara("murid", majas.jawabanMurid, { pose: "ide", vo: `${L.m}-jawab`, lalu });
     jadwalReaksi([["guru", "bangga", 1800, 0]]); // guru bangga muridnya paham
-    btnAction.innerHTML = 'Lanjut <i class="fa-solid fa-arrow-right"></i>';
   } else {
-    const baris = bacaBaris(majas.dialog[idxDialog]);
+    const baris = bacaBaris(majas.dialog[L.d]);
     const kam = baris.kamera;
     const sorot = kam && kam.lama ? kam : null;             // sorotan sementara
     let utama = kam && !kam.lama ? kam : null;              // shot sepanjang baris
@@ -1106,97 +1211,85 @@ function renderKonten() {
     aturKamera(utama, sorot);
     if (baris.oleh != null) {
       pilihMurid(baris.oleh);
-      bicara("murid", baris.teks, { pose: "bicara", selesai: baris.selesai, vo: `${idxMajas}-${idxDialog}` });
+      bicara("murid", baris.teks, { pose: "bicara", selesai: baris.selesai, vo: L.kunci, lalu });
     } else {
       // ada papan -> pose "bicara" (tangan menadah ke arah papan di kirinya)
       const poseDefault = baris.papan ? "bicara" : baris.teks.includes("Contoh") ? "nunjuk" : "bicara";
-      bicara("guru", baris.teks, { pose: baris.pose || poseDefault, vo: `${idxMajas}-${idxDialog}` });
+      bicara("guru", baris.teks, { pose: baris.pose || poseDefault, vo: L.kunci, lalu });
     }
     jadwalReaksi(baris.reaksi);
-    btnAction.innerHTML = 'Lanjut <i class="fa-solid fa-arrow-right"></i>';
   }
-  if (diLangkahTerakhir) btnAction.innerHTML = 'Lanjut ke Video <i class="fa-solid fa-clapperboard"></i>';
-
-  btnPrev.disabled = idxMajas === 0 && idxDialog === 0;
 }
 
+/** titik progres = 1 titik per bagian (bisa diklik untuk lompat ke bagian itu) */
 function renderProgress() {
   elProgress.innerHTML = "";
-  DAFTAR_MAJAS.forEach((m, i) => {
+  BAGIAN.forEach((b, i) => {
     const dot = document.createElement("button");
     dot.className = "comic-dot";
-    dot.setAttribute("aria-label", `Lompat ke materi ${m.nama}`);
-    if (tahap === TAHAP.KONTEN) {
-      if (i === idxMajas) dot.classList.add("is-active");
-      else if (i < idxMajas) dot.classList.add("is-done");
-    }
+    dot.title = `Bagian ${i + 1}: ${b.nama}`;
+    dot.setAttribute("aria-label", `Lompat ke bagian ${i + 1}: ${b.nama}`);
+    if (i === idxBagian) dot.classList.add("is-active");
+    else if (i < idxBagian) dot.classList.add("is-done");
     dot.addEventListener("click", () => {
       if (guru.el.classList.contains("is-masuk")) return;
-      tahap = TAHAP.KONTEN;
-      idxMajas = i;
-      idxDialog = 0;
-      renderKonten();
+      if (!btnMulai.hidden) { bukaKunciSuara(); btnMulai.hidden = true; } // belum mulai
+      playPop();
+      mulaiBagian(i);
     });
     elProgress.appendChild(dot);
   });
 }
 
+/** tampilkan/sembunyikan tombol sesuai bagian & keadaan sekarang */
+function aturTombol() {
+  const tombol = BAGIAN[idxBagian].tombol || [];
+  btnUlang.hidden = !tombol.includes("ulang");
+  btnStop.hidden = !tombol.includes("stop");
+  btnStop.disabled = bagianSelesai;
+  btnStop.classList.toggle("is-jeda", dijeda);
+  btnStop.innerHTML = dijeda
+    ? '<i class="fa-solid fa-play"></i> <span class="btn-label">Putar</span>'
+    : '<i class="fa-solid fa-pause"></i> <span class="btn-label">Stop</span>';
+  btnStop.title = dijeda ? "Putar lagi" : "Hentikan sementara";
+
+  btnPrev.disabled = idxBagian === 0;
+  btnAction.disabled = !bagianSelesai;
+  btnAction.classList.toggle("is-siap", bagianSelesai); // berdenyut: "ayo tekan aku"
+  btnAction.innerHTML = idxBagian === BAGIAN.length - 1
+    ? 'Lanjut ke Video <i class="fa-solid fa-clapperboard"></i>'
+    : 'Lanjutkan <i class="fa-solid fa-arrow-right"></i>';
+}
+
 /* ==========================================================================
-   11) TOMBOL AKSI
+   11) TOMBOL
    ========================================================================== */
+// Lanjutkan: cuma menyala setelah 1 bagian selesai diputar
 btnAction.addEventListener("click", () => {
-  // klik pertama waktu masih ada yang ngomong = skip ketikan dulu
-  if (lagiAdaYangNgomong()) {
-    skip();
-    return;
-  }
-  // jangan bisa lanjut selagi guru masih jalan masuk
-  if (guru.el.classList.contains("is-masuk")) return;
-
+  if (!bagianSelesai) return;
   playPop();
-
-  if (tahap === TAHAP.INTRO && !introDijawab) {
-    introDijawab = true;
-    pilihMurid(0);
-    aturKamera({ ke: 0, skala: 1.15 });
-    bicara("murid", SAPAAN_MURID, { vo: "sapaan-murid" });
-    jadwalReaksi([[3, "tepuk", 900], [1, "tepuk", 1100], [2, "tepuk", 1300]]);
-    btnAction.innerHTML = 'Mulai Belajar <i class="fa-solid fa-arrow-right"></i>';
-    return;
-  }
-  if (tahap === TAHAP.INTRO) {
-    tahap = TAHAP.KONTEN;
-    idxMajas = 0;
-    idxDialog = 0;
-    renderKonten();
-    return;
-  }
-
-  const majas = DAFTAR_MAJAS[idxMajas];
-
-  if (idxDialog < langkahTerakhir(majas)) {
-    idxDialog++;
-    renderKonten();
-  } else if (idxMajas < DAFTAR_MAJAS.length - 1) {
-    idxMajas++;
-    idxDialog = 0;
-    renderKonten();
-  } else {
-    window.location.href = "video.html"; // alur: Materi -> Video -> Kuis -> Game
-  }
+  if (idxBagian < BAGIAN.length - 1) mulaiBagian(idxBagian + 1);
+  else window.location.href = "video.html"; // alur: Materi -> Video -> Kuis -> Game
 });
 
+// Sebelumnya: kembali ke awal bagian sebelumnya
 btnPrev.addEventListener("click", () => {
-  if (tahap !== TAHAP.KONTEN) return;
+  if (idxBagian === 0) return;
   playPop();
+  mulaiBagian(idxBagian - 1);
+});
 
-  if (idxDialog > 0) {
-    idxDialog--;
-  } else if (idxMajas > 0) {
-    idxMajas--;
-    idxDialog = langkahTerakhir(DAFTAR_MAJAS[idxMajas]);
-  }
-  renderKonten();
+// Ulang: putar bagian ini lagi dari slide pertama
+btnUlang.addEventListener("click", () => {
+  playPop();
+  mulaiBagian(idxBagian);
+});
+
+// Stop: jeda di tempat / putar lagi dari posisi terakhir
+btnStop.addEventListener("click", () => {
+  if (bagianSelesai) return;
+  if (dijeda) lanjutkanPutar();
+  else jedaPutar();
 });
 
 /* ==========================================================================
@@ -1220,18 +1313,20 @@ btnMute.addEventListener("click", () => {
 // Rekaman sapaan diunduh duluan.
 const btnMulai = document.getElementById("btnMulai");
 muatVODuluan("sapaan", "sapaan-murid", "0-0", "0-1");
+renderProgress();
+aturTombol();
+btnAction.disabled = true;
 const dariBeranda = new URLSearchParams(location.search).has("mulai");
 if (dariBeranda) {
   // buang "?mulai=1" dari alamat -> kalau dimuat ulang, tombol Mulai muncul lagi
   history.replaceState(null, "", location.pathname + location.hash);
-  renderIntro();
+  mulaiBagian(0);
 } else {
+  guruSudahMasuk = true; // guru sudah berdiri di kelas -> langsung menyapa
   btnMulai.hidden = false;
-  btnAction.disabled = btnPrev.disabled = true;
   btnMulai.addEventListener("click", () => {
     bukaKunciSuara();
     btnMulai.hidden = true;
-    btnAction.disabled = false;
-    renderIntro(true); // guru sudah di kelas -> langsung menyapa
+    mulaiBagian(0);
   }, { once: true });
 }
