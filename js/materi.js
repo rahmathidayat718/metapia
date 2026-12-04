@@ -1,12 +1,13 @@
 /* ==========================================================================
    METAPIA — materi.js
-   Alurnya (konsep komik), dibagi jadi 10 BAGIAN (lihat BAGIAN di bawah):
+   Alurnya (konsep komik), dibagi jadi 5 BAGIAN (lihat BAGIAN di bawah):
    1) Guru jalan masuk dari kiri -> sapa "Siap?" -> Dito jawab "Siap, Ibu Rara!"
    2) Guru jelasin tiap majas lewat balon kata -> di akhir nanya "Paham?"
       -> murid jawab pakai balon katanya sendiri (nunjukin dia paham)
    3) Dalam 1 bagian slide jalan SENDIRI. Bagian selesai -> tombol
-      "Lanjutkan" untuk masuk bagian berikutnya. Bagian penjelasan punya
-      tombol Ulang & Stop (jeda kapan saja, lanjut dari posisi terakhir).
+      "Lanjutkan" (& "Sebelumnya") muncul untuk masuk bagian berikutnya.
+      Stop (jeda kapan saja, lanjut dari posisi terakhir) di semua bagian,
+      Ulang di bagian 1-4.
    4) Bagian terakhir -> tombol "Lanjut ke Video" -> pindah ke video.html
       (alur belajar: Materi -> Video -> Kuis -> Game)
 
@@ -386,16 +387,11 @@ DAFTAR_MAJAS.forEach((majas, m) => {
 const posLangkah = (kunci) => LANGKAH.findIndex((l) => l.kunci === kunci);
 
 const BAGIAN = [
-  { nama: "Pembukaan", dari: "sapaan", sampai: "sapaan-murid" },
-  { nama: "Pengertian Majas", dari: "0-0", sampai: "0-1", tombol: ["ulang"] },
-  { nama: "Percakapan", dari: "0-tanya", sampai: "0-jawab" },
-  { nama: "Jenis-jenis Majas", dari: "1-0", sampai: "1-1", tombol: ["ulang", "stop"] },
-  { nama: "Metafora", dari: "2-0", sampai: "2-4", tombol: ["ulang", "stop"] },
-  { nama: "Percakapan Metafora", dari: "2-tanya", sampai: "2-jawab" },
-  { nama: "Personifikasi", dari: "3-0", sampai: "3-1", tombol: ["ulang", "stop"] },
-  { nama: "Percakapan Personifikasi", dari: "3-tanya", sampai: "3-jawab" },
-  { nama: "Hiperbola", dari: "4-0", sampai: "4-1", tombol: ["ulang", "stop"] },
-  { nama: "Percakapan & Penutup", dari: "4-tanya", sampai: "5-1" },
+  { nama: "Pembukaan & Pengertian Majas", dari: "sapaan", sampai: "0-jawab", tombol: ["ulang", "stop"] },
+  { nama: "Jenis Majas & Metafora", dari: "1-0", sampai: "2-jawab", tombol: ["ulang", "stop"] },
+  { nama: "Personifikasi", dari: "3-0", sampai: "3-jawab", tombol: ["ulang", "stop"] },
+  { nama: "Hiperbola", dari: "4-0", sampai: "4-jawab", tombol: ["ulang", "stop"] },
+  { nama: "Penutup", dari: "5-0", sampai: "5-1", tombol: ["stop"] }, // selesai -> tombol "Lanjut ke Video"
 ].map((b) => ({ ...b, awal: posLangkah(b.dari), akhir: posLangkah(b.sampai) }));
 
 /* jeda (ms) setelah 1 slide selesai sebelum slide berikutnya jalan sendiri */
@@ -1160,6 +1156,7 @@ function langkahSelesai() {
 function renderLangkah() {
   const L = LANGKAH[idxLangkah];
   const lalu = langkahSelesai;
+  aturTombol(); // slide pindah sendiri -> tombol Sebelumnya ikut muncul (setelah slide "Halo")
   bersihkanReaksi();
   // rekaman beberapa slide ke depan diunduh duluan biar gak nunggu
   muatVODuluan(...LANGKAH.slice(idxLangkah + 1, idxLangkah + 4).map((l) => l.kunci));
@@ -1253,10 +1250,17 @@ function aturTombol() {
     : '<i class="fa-solid fa-pause"></i> <span class="btn-label">Stop</span>';
   btnStop.title = dijeda ? "Putar lagi" : "Hentikan sementara";
 
-  btnPrev.disabled = idxBagian === 0;
+  // Sebelumnya SELALU ada (kecuali di slide pertama) -> yang belum paham
+  // bisa mundur 1 slide kapan saja, juga selagi slide jalan sendiri.
+  // Lanjutkan cuma muncul waktu berhenti nunggu klik.
+  // Sebelumnya pakai visibility -> tempatnya tetap, tata letak gak geser.
+  const bisaSebelumnya = idxLangkah > 0;
+  btnPrev.disabled = !bisaSebelumnya;
+  btnPrev.style.visibility = bisaSebelumnya ? "" : "hidden";
   btnAction.disabled = !bagianSelesai;
+  btnAction.hidden = !bagianSelesai;
   btnAction.classList.toggle("is-siap", bagianSelesai); // berdenyut: "ayo tekan aku"
-  btnAction.innerHTML = idxBagian === BAGIAN.length - 1
+  btnAction.innerHTML = idxLangkah === LANGKAH.length - 1
     ? 'Lanjut ke Video <i class="fa-solid fa-clapperboard"></i>'
     : 'Lanjutkan <i class="fa-solid fa-arrow-right"></i>';
 }
@@ -1272,11 +1276,19 @@ btnAction.addEventListener("click", () => {
   else window.location.href = "video.html"; // alur: Materi -> Video -> Kuis -> Game
 });
 
-// Sebelumnya: kembali ke awal bagian sebelumnya
+// Sebelumnya: mundur 1 SLIDE saja, lalu materi tetap jalan sendiri sampai
+// akhir bagian (Lanjutkan cuma muncul di akhir bagian). Bisa ditekan
+// berkali-kali; boleh mundur sampai ke bagian sebelumnya.
 btnPrev.addEventListener("click", () => {
-  if (idxBagian === 0) return;
+  if (idxLangkah === 0 || guru.el.classList.contains("is-masuk")) return;
   playPop();
-  mulaiBagian(idxBagian - 1);
+  hentikanSemua();
+  idxLangkah--;
+  idxBagian = BAGIAN.findIndex((b) => idxLangkah >= b.awal && idxLangkah <= b.akhir);
+  bagianSelesai = dijeda = false;
+  renderProgress();
+  aturTombol();
+  renderLangkah();
 });
 
 // Ulang: putar bagian ini lagi dari slide pertama
@@ -1315,7 +1327,6 @@ const btnMulai = document.getElementById("btnMulai");
 muatVODuluan("sapaan", "sapaan-murid", "0-0", "0-1");
 renderProgress();
 aturTombol();
-btnAction.disabled = true;
 const dariBeranda = new URLSearchParams(location.search).has("mulai");
 if (dariBeranda) {
   // buang "?mulai=1" dari alamat -> kalau dimuat ulang, tombol Mulai muncul lagi

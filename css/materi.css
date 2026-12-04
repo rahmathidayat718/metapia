@@ -489,3 +489,5 @@ body.kamera .comic-controls{ position:relative; z-index:6; }
   #btnPrev{ padding:0 14px; }
   #btnPrev .btn-label{ display:none; } /* cukup panah */
 }
+/* tombol ber-atribut hidden benar-benar hilang (.comic-btn pakai display:inline-flex) */
+.comic-btn[hidden]{ display:none; }
