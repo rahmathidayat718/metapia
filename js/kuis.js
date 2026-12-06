@@ -1,19 +1,23 @@
 /* ==========================================================================
    METAPIA — kuis.js
    Alurnya:
-   1) Layar MULAI  : sapa siswa pakai nama login -> tombol "Mulai Kuis"
-   2) Layar SOAL   : 15 soal pilihan ganda, langsung ketahuan benar/salah
-                     + penjelasan singkat, Kak Rara ikut komentar
-   3) Layar HASIL  : nilai 0-100 (benar / 15), bintang, rekap jawaban,
-                     nilai dikirim ke Google Sheet (kalau URL-nya sudah diisi)
+   1) Layar MULAI      : sapa siswa pakai nama login -> tombol "Mulai Kuis"
+   2) Layar SOAL       : 15 soal pilihan ganda. Siswa cuma MEMILIH jawaban
+                         (boleh diganti / mundur ke soal sebelumnya), benar
+                         atau salahnya BELUM ditunjukkan.
+   3) Layar HASIL      : nilai 0-100 (benar / 15), bintang, rekap benar/salah
+                         tiap nomor, nilai dikirim ke Google Sheet
+   4) Layar PEMBAHASAN : dibuka dari layar hasil. Per soal ditunjukkan
+                         jawaban siswa benar/salah (+ suara), kunci, dan
+                         pembahasannya.
 
    Tingkat soal (Mudah / Sedang / HOTS) SENGAJA DICAMPUR dan TIDAK
    ditampilkan ke siswa: urutannya persis seperti di kisi-kisi guru.
 
-   Soal diambil dari "Kisi-Kisi dan Soal Kuis Majas" (Kelas V SD). Nomor
-   aslinya di kisi-kisi ditulis di komentar tiap soal (No. x, Cy).
+   Soal diambil dari docs/Soal_Kuis_Metapia_Revisi.docx (revisi ahli
+   media). Nomor, TP, dan level kognitifnya ditulis di komentar tiap soal.
 
-   Bisa juga pakai keyboard: tombol 1-4 / A-D buat jawab, Enter buat lanjut.
+   Bisa juga pakai keyboard: tombol 1-4 / A-D buat memilih, Enter buat lanjut.
    ========================================================================== */
 
 /* ==========================================================================
@@ -21,10 +25,9 @@
    - perintah   : tulisan kecil di atas soal
    - kutipan    : kalimat/paragraf contoh (boleh dikosongin)
    - tanya      : pertanyaannya
-   - pilihan    : 4 pilihan jawaban (urutan A, B, C, D)
-   - jawaban    : index jawaban benar -> 0 = A, 1 = B, 2 = C, 3 = D
-   - penjelasan : muncul setelah siswa menjawab
-   Urutan soal = urutan nomor di kisi-kisi (tingkat dicatat di komentar saja).
+   - pilihan    : 4 pilihan jawaban (urutan a, b, c, d)
+   - jawaban    : index jawaban benar -> 0 = a, 1 = b, 2 = c, 3 = d
+   - penjelasan : pembahasan, muncul di layar Pembahasan setelah kuis selesai
    ========================================================================== */
 const PERINTAH = "Pilihlah jawaban yang paling tepat!";
 
@@ -32,152 +35,164 @@ const SOAL = [
   { // No. 1 — TP 1, C1 — Mudah
     tanya: "Majas adalah ....",
     pilihan: [
-      "kalimat yang berisi pertanyaan",
-      "gaya bahasa yang menggunakan kata-kata kiasan agar kalimat lebih menarik",
-      "kata-kata yang harus ditulis dengan huruf kapital",
-      "kalimat yang hanya berisi fakta",
+      "gaya bahasa yang memakai kata dengan arti sebenarnya",
+      "gaya bahasa yang memakai kata kiasan agar lebih menarik",
+      "kalimat yang menceritakan kejadian sesuai kenyataan",
+      "kalimat yang memakai banyak kata sulit agar terlihat pintar",
     ],
     jawaban: 1,
-    penjelasan: "Majas adalah gaya bahasa yang memakai kata-kata kiasan supaya kalimat lebih hidup dan menarik.",
+    penjelasan: "Majas adalah gaya bahasa yang memakai kata-kata kiasan, yaitu kata yang artinya bukan arti sebenarnya, supaya kalimat lebih hidup dan menarik.",
   },
   { // No. 2 — TP 2, C3 — Sedang
-    kutipan: "Jam dinding berdetak memanggil Rina untuk segera bangun.",
-    tanya: "Kalimat tersebut mengandung majas ....",
-    pilihan: ["metafora", "hiperbola", "personifikasi", "bukan majas"],
+    tanya: "Kalimat yang mengandung majas metafora adalah ....",
+    pilihan: [
+      "Ibu bagaikan matahari bagi keluarga kami.",
+      "Matahari tersenyum hangat pada keluarga kami.",
+      "Ibu adalah matahari bagi keluarga kami.",
+      "Ibu memasak seribu piring untuk keluarga kami.",
+    ],
     jawaban: 2,
-    penjelasan: "Jam dinding tidak bisa memanggil seperti manusia. Benda diberi sifat manusia, jadi ini personifikasi.",
+    penjelasan: "Ibu langsung disebut “matahari”, simbol pemberi kehangatan. Ini metafora. Pilihan a memakai kata “bagaikan”, jadi bukan metafora. Pilihan b personifikasi, pilihan d hiperbola.",
   },
   { // No. 3 — TP 3, C5 — HOTS
     tanya: "Kalimat “Sepatuku sudah sangat tua.” diubah menjadi majas personifikasi. Kalimat yang tepat adalah ....",
     pilihan: [
-      "Sepatuku berumur seribu tahun.",
-      "Sepatuku adalah sahabat setia.",
-      "Sepatuku dibeli tahun lalu.",
+      "Sepatuku sudah dipakai selama seribu tahun.",
+      "Sepatuku adalah kakek tua di rak sepatu.",
+      "Sepatuku seperti kakek tua di rak sepatu.",
       "Sepatuku sudah lelah menemani langkahku.",
     ],
     jawaban: 3,
-    penjelasan: "\"Sudah lelah menemani langkahku\" memberi sepatu sifat manusia (bisa lelah). A hiperbola, B metafora, C bukan majas.",
+    penjelasan: "“Sudah lelah menemani langkahku” membuat sepatu seolah-olah bisa lelah seperti manusia. Pilihan a hiperbola, pilihan b metafora, pilihan c memakai kata “seperti”, jadi bukan personifikasi.",
   },
   { // No. 4 — TP 1, C1 — Mudah
     tanya: "Ciri majas metafora adalah ....",
     pilihan: [
-      "memakai kata lain atau simbol untuk menggantikan makna sebenarnya",
-      "memberi sifat manusia pada benda mati",
-      "melebih-lebihkan keadaan",
-      "mengulang kata yang sama",
+      "memakai kata lain atau simbol untuk mengganti makna sebenarnya",
+      "membuat benda mati seolah-olah bisa berbuat seperti manusia",
+      "melebih-lebihkan sesuatu agar terdengar lebih hebat dan kuat",
+      "membandingkan dua hal dengan memakai kata seperti atau bagaikan",
     ],
     jawaban: 0,
-    penjelasan: "Metafora memakai kata lain atau simbol untuk menggantikan makna sebenarnya. Contoh: \"Sari adalah bintang kelas.\" Kata \"bintang kelas\" menggantikan makna murid yang paling pintar.",
+    penjelasan: "Metafora memakai kata lain atau simbol untuk menggantikan makna sebenarnya, tanpa kata “seperti”. Contoh: “Sari adalah bintang kelas.”",
   },
   { // No. 5 — TP 2, C3 — Sedang
-    kutipan: "Suara adik keras sekali sampai terdengar ke bulan.",
-    tanya: "Kalimat tersebut mengandung majas ....",
-    pilihan: ["hiperbola", "metafora", "personifikasi", "bukan majas"],
-    jawaban: 0,
-    penjelasan: "Suara tidak mungkin terdengar sampai ke bulan. Kalimat ini melebih-lebihkan, jadi hiperbola.",
+    tanya: "Kalimat yang mengandung majas hiperbola adalah ....",
+    pilihan: [
+      "Tumpukan cucian itu menunggu ibu dengan sabar.",
+      "Tumpukan cucian itu seperti bukit kecil di sudut.",
+      "Tumpukan cucian itu dicuci ibu setiap hari Minggu.",
+      "Tumpukan cucian di rumahku setinggi gunung.",
+    ],
+    jawaban: 3,
+    penjelasan: "Cucian tidak mungkin setinggi gunung. Kalimat ini melebih-lebihkan, jadi hiperbola. Pilihan a personifikasi, pilihan b memakai kata “seperti”, pilihan c bukan majas.",
   },
   { // No. 6 — TP 2, C5 — HOTS
     tanya: "Beni menulis kalimat “Gelas itu marah lalu jatuh dari meja.” Beni berpendapat kalimat itu majas metafora. Penilaian yang tepat terhadap pendapat Beni adalah ....",
     pilihan: [
-      "Tepat, karena gelas dibandingkan dengan meja.",
-      "Tepat, karena gelas itu benar-benar jatuh.",
-      "Kurang tepat, karena kalimat itu personifikasi, yaitu gelas diberi sifat marah seperti manusia.",
-      "Kurang tepat, karena kalimat itu hiperbola.",
+      "tepat, karena gelas itu disamakan dengan benda lain",
+      "tepat, karena kejadian dalam kalimat dilebih-lebihkan",
+      "kurang tepat, karena gelas diberi sifat marah manusia",
+      "kurang tepat, karena kalimat itu sesuai kenyataan",
     ],
     jawaban: 2,
-    penjelasan: "Gelas diberi sifat \"marah\" seperti manusia, jadi kalimat itu personifikasi, bukan metafora.",
+    penjelasan: "Gelas dibuat seolah-olah bisa marah seperti manusia, jadi kalimat itu personifikasi, bukan metafora.",
   },
   { // No. 7 — TP 1, C2 — Mudah
     tanya: "Tujuan penulis menggunakan majas dalam sebuah tulisan adalah ....",
     pilihan: [
-      "agar tulisan lebih pendek",
-      "agar tulisan tidak bisa dipahami",
-      "agar tulisan lebih hidup, indah, dan menarik",
-      "agar tulisan berisi angka",
+      "agar tulisan menjadi lebih singkat dan cepat dibaca",
+      "agar tulisan terasa lebih hidup, indah, dan menarik",
+      "agar tulisan berisi kejadian yang sesuai kenyataan",
+      "agar tulisan memakai banyak kata dari bahasa asing",
     ],
-    jawaban: 2,
+    jawaban: 1,
     penjelasan: "Majas dipakai supaya tulisan terasa lebih hidup, indah, dan menarik dibaca.",
   },
   { // No. 8 — TP 2, C4 — HOTS
     perintah: "Perhatikan kalimat berikut!",
-    kutipan: "(1) Payung itu setia melindungiku dari hujan.\n(2) Antrean kantin itu sepanjang jalan tol.\n(3) Sahabatku adalah obat di kala aku sedih.",
+    kutipan: "(1) Lampu kelas itu berkedip mengantuk di sore hari.\n(2) Andi adalah kamus berjalan di kelas kami.\n(3) Tangisan adik membanjiri seluruh rumah.",
     tanya: "Jenis majas kalimat (1), (2), dan (3) secara berurutan adalah ....",
     pilihan: [
-      "metafora, hiperbola, personifikasi",
-      "personifikasi, hiperbola, metafora",
-      "hiperbola, personifikasi, metafora",
       "personifikasi, metafora, hiperbola",
+      "metafora, personifikasi, hiperbola",
+      "personifikasi, hiperbola, metafora",
+      "hiperbola, metafora, personifikasi",
     ],
-    jawaban: 1,
-    penjelasan: "(1) Payung \"setia\" = personifikasi. (2) Antrean \"sepanjang jalan tol\" = hiperbola. (3) Sahabat \"adalah obat\" = metafora.",
+    jawaban: 0,
+    penjelasan: "(1) Lampu “mengantuk” = personifikasi. (2) Andi “adalah kamus berjalan” = metafora. (3) Tangisan “membanjiri seluruh rumah” = hiperbola.",
   },
   { // No. 9 — TP 2, C3 — Sedang
-    kutipan: "Kakek adalah perpustakaan berjalan bagi cucu-cucunya.",
-    tanya: "Kalimat tersebut mengandung majas ....",
-    pilihan: ["personifikasi", "hiperbola", "bukan majas", "metafora"],
-    jawaban: 3,
-    penjelasan: "Kakek langsung disebut \"perpustakaan berjalan\", simbol orang yang tahu banyak hal. Ini metafora.",
+    tanya: "Contoh kalimat majas personifikasi adalah ....",
+    pilihan: [
+      "Pintu itu seperti mulut raksasa yang terbuka.",
+      "Pintu itu adalah penjaga setia rumah kami.",
+      "Pintu itu menjerit kesakitan saat dibuka.",
+      "Pintu itu dibuka seribu kali dalam sehari.",
+    ],
+    jawaban: 2,
+    penjelasan: "Pintu dibuat seolah-olah bisa menjerit kesakitan seperti manusia. Ini personifikasi. Pilihan a memakai kata “seperti”, pilihan b metafora, pilihan d hiperbola.",
   },
   { // No. 10 — TP 1, C1 — Mudah
-    tanya: "Majas yang membuat benda, hewan, atau tumbuhan seolah-olah bisa berbuat dan merasa seperti manusia disebut ....",
-    pilihan: ["hiperbola", "metafora", "pantun", "personifikasi"],
-    jawaban: 3,
-    penjelasan: "Personifikasi memberi sifat manusia (bisa berbuat dan merasa) pada benda, hewan, atau tumbuhan.",
+    tanya: "Majas yang membuat benda mati seolah-olah bisa berbuat dan merasa seperti manusia disebut ....",
+    pilihan: ["metafora", "personifikasi", "hiperbola", "simile"],
+    jawaban: 1,
+    penjelasan: "Personifikasi membuat benda mati seolah-olah bisa berbuat dan merasa seperti manusia.",
   },
   { // No. 11 — TP 3, C5 — HOTS
     tanya: "Kalimat “Rino sangat pemberani.” diubah menjadi majas metafora. Kalimat yang tepat adalah ....",
     pilihan: [
+      "Rino adalah singa di lapangan sepak bola.",
+      "Rino seperti singa di lapangan sepak bola.",
       "Rino berani melawan seribu musuh sendirian.",
-      "Rino berani sekali.",
-      "Rino adalah singa di lapangan.",
-      "Keberanian Rino berteriak memanggil.",
+      "Lapangan bola gemetar melihat Rino datang.",
     ],
-    jawaban: 2,
-    penjelasan: "Rino langsung disebut \"singa\", simbol pemberani. Ini metafora. A hiperbola, B bukan majas, D personifikasi.",
+    jawaban: 0,
+    penjelasan: "Rino langsung disebut “singa”, simbol pemberani. Ini metafora. Pilihan b memakai kata “seperti”, jadi bukan metafora. Pilihan c hiperbola, pilihan d personifikasi.",
   },
   { // No. 12 — TP 2, C3 — Sedang
     tanya: "Kalimat yang bukan majas adalah ....",
     pilihan: [
-      "Sepeda itu lelah menunggu pemiliknya.",
-      "Ayah adalah pahlawan keluarga.",
+      "Sepeda tua itu lelah menunggu pemiliknya.",
       "Keringatnya bercucuran sebanyak air laut.",
-      "Kucing itu tidur di atas kursi.",
+      "Ayah adalah pahlawan bagi keluarga kami.",
+      "Kucing itu tidur nyenyak di atas kursi.",
     ],
     jawaban: 3,
-    penjelasan: "\"Kucing itu tidur di atas kursi\" menceritakan keadaan sebenarnya, tanpa kiasan. Pilihan lain: personifikasi (A), metafora (B), hiperbola (C).",
+    penjelasan: "“Kucing itu tidur nyenyak di atas kursi” menceritakan keadaan sebenarnya, tanpa kiasan. Pilihan a personifikasi, pilihan b hiperbola, pilihan c metafora.",
   },
   { // No. 13 — TP 1, C2 — Mudah
     tanya: "Majas hiperbola memiliki ciri ....",
     pilihan: [
-      "memakai kata lain atau simbol untuk menggantikan makna sebenarnya",
+      "memakai kata lain atau simbol untuk mengganti makna sebenarnya",
       "mengungkapkan sesuatu secara berlebihan dari keadaan sebenarnya",
-      "memberi sifat manusia pada benda mati",
-      "menggunakan kata tanya",
+      "membuat benda mati seolah-olah bisa berbuat seperti manusia",
+      "membandingkan dua hal yang berbeda dengan kata seperti atau bagaikan",
     ],
     jawaban: 1,
-    penjelasan: "Hiperbola melebih-lebihkan keadaan yang sebenarnya, misalnya \"PR-ku segunung\".",
+    penjelasan: "Hiperbola melebih-lebihkan keadaan yang sebenarnya, misalnya “PR-ku segunung”.",
   },
   { // No. 14 — TP 3, C5 — HOTS
     tanya: "Saat lomba lari, Tono berlari sangat cepat sehingga lawannya tertinggal jauh. Kalimat bermajas hiperbola yang paling tepat untuk menggambarkan kejadian itu adalah ....",
     pilihan: [
-      "Langkah Tono membuat lawannya tertinggal satu benua.",
-      "Tono adalah kijang di lintasan lari.",
-      "Lintasan lari itu menyambut Tono dengan gembira.",
-      "Tono berlari dengan cepat.",
+      "Lawan Tono tertinggal sejauh satu benua.",
+      "Tono adalah kijang di lintasan lari itu.",
+      "Lintasan lari itu bersorak menyambut Tono.",
+      "Tono berlari seperti kijang di lintasan.",
     ],
     jawaban: 0,
-    penjelasan: "\"Tertinggal satu benua\" sangat melebih-lebihkan jarak, jadi hiperbola. B metafora, C personifikasi, D bukan majas.",
+    penjelasan: "“Tertinggal sejauh satu benua” sangat melebih-lebihkan jarak, jadi hiperbola. Pilihan b metafora, pilihan c personifikasi, pilihan d memakai kata “seperti”.",
   },
   { // No. 15 — TP 3, C3 — Sedang
-    tanya: "Kata yang tepat untuk melengkapi kalimat bermajas personifikasi berikut adalah ....",
     kutipan: "Hujan ... jendela kamarku sepanjang malam.",
-    pilihan: ["turun deras di", "mengetuk-ngetuk", "setinggi gunung di", "adalah air di"],
-    jawaban: 1,
-    penjelasan: "Mengetuk-ngetuk adalah perbuatan manusia. Hujan dibuat seolah-olah bisa mengetuk, jadi kalimatnya personifikasi.",
+    tanya: "Kata yang tepat untuk melengkapi kalimat bermajas personifikasi berikut adalah ....",
+    pilihan: ["turun deras di", "membasahi kaca", "mengetuk-ngetuk", "menetes pelan di"],
+    jawaban: 2,
+    penjelasan: "Mengetuk-ngetuk adalah perbuatan manusia. Hujan dibuat seolah-olah bisa mengetuk, jadi kalimatnya personifikasi. Pilihan lain menceritakan keadaan sebenarnya.",
   },
 ];
 
-const HURUF = ["A", "B", "C", "D"];
+const HURUF = ["a", "b", "c", "d"];
 const POIN_PER_SOAL = 100 / SOAL.length;
 
 /* ==========================================================================
@@ -189,7 +204,7 @@ const namaPanggilan = user.nama.split(" ")[0];
 let idxSoal = 0;
 let jumlahBenar = 0;
 let jawabanSiswa = []; // index pilihan siswa per soal
-let sudahJawab = false;
+let mode = "mulai"; // "mulai" | "soal" | "hasil" | "bahas"
 let suaraNyala = true;
 
 const elCard = document.getElementById("kuisCard");
@@ -320,7 +335,12 @@ function nada(frekuensi, mulai, durasi, volume = 0.08, tipe = "sine") {
 const musikKuis = window.MusikLatar ? new MusikLatar("kuis", { nyala: () => suaraNyala }) : null;
 
 function suaraBenar() { nada(523, 0, 0.15); nada(659, 0.1, 0.15); nada(784, 0.2, 0.3); }
-function suaraSalah() { nada(220, 0, 0.2, 0.07, "triangle"); nada(175, 0.15, 0.35, 0.07, "triangle"); }
+// suara salah: dulu nadanya terlalu rendah (220 Hz) & pelan -> di speaker HP/
+// laptop hampir gak kedengeran. Sekarang lebih tinggi, gelombang kotak, & keras.
+function suaraSalah() {
+  nada(392, 0, 0.22, 0.3, "square"); nada(392, 0, 0.22, 0.3, "sawtooth");
+  nada(262, 0.2, 0.45, 0.3, "square"); nada(262, 0.2, 0.45, 0.3, "sawtooth");
+}
 function suaraKlik() { nada(600, 0, 0.08, 0.05); }
 function suaraSelesai() { [523, 659, 784, 1047].forEach((f, i) => nada(f, i * 0.12, 0.3)); }
 
@@ -359,30 +379,24 @@ function mulaiKuis() {
   idxSoal = 0;
   jumlahBenar = 0;
   jawabanSiswa = [];
+  hasilTersimpan = null;
   renderSoal();
 }
 
 /* ==========================================================================
-   6) LAYAR SOAL
+   6) LAYAR SOAL — siswa cuma memilih, benar/salah belum ditunjukkan
    ========================================================================== */
-function renderSoal() {
-  const s = SOAL[idxSoal];
-  sudahJawab = false;
+function tombolSuaraHTML() {
+  return `<button class="btn-suara ${suaraNyala ? "" : "is-muted"}" id="btnSuara" title="Nyalakan/matikan suara">
+          <i class="fa-solid ${suaraNyala ? "fa-volume-high" : "fa-volume-xmark"}"></i>
+        </button>`;
+}
+
+/** isi soal (perintah, kutipan, pertanyaan, pilihan) — dipakai layar soal & pembahasan */
+function isiSoalHTML(s) {
   // kutipan 1 baris diberi tanda petik; daftar kalimat (1)(2)(3) tidak
   const kutipan = s.kutipan ? (s.kutipan.includes("\n") ? esc(s.kutipan) : `“${esc(s.kutipan)}”`) : "";
-
-  elCard.innerHTML = `
-    <div class="layar">
-      <div class="kuis-head">
-        <span class="kuis-nomor">Soal ${idxSoal + 1}<small>/${SOAL.length}</small></span>
-        <div class="kuis-bar"><span style="width:${(idxSoal / SOAL.length) * 100}%"></span></div>
-        <span class="kuis-skor" id="skor"><i class="fa-solid fa-star"></i> ${Math.round(jumlahBenar * POIN_PER_SOAL)}</span>
-        <button class="btn-suara ${suaraNyala ? "" : "is-muted"}" id="btnSuara" title="Nyalakan/matikan suara">
-          <i class="fa-solid ${suaraNyala ? "fa-volume-high" : "fa-volume-xmark"}"></i>
-        </button>
-      </div>
-
-      <div class="kuis-body">
+  return `
         <span class="kuis-perintah">${esc(s.perintah || PERINTAH)}</span>
         ${kutipan ? `<blockquote class="kuis-kutipan">${kutipan}</blockquote>` : ""}
         <h2 class="kuis-tanya">${esc(s.tanya)}</h2>
@@ -393,90 +407,80 @@ function renderSoal() {
               <span class="opsi-huruf">${HURUF[i]}</span>
               <span class="opsi-teks">${esc(p)}</span>
             </button>`).join("")}
-        </div>
+        </div>`;
+}
 
-        <div class="kuis-umpan" id="umpan" hidden></div>
+function jumlahTerjawab() {
+  return jawabanSiswa.filter((j) => j !== undefined).length;
+}
+
+function renderSoal() {
+  mode = "soal";
+  const s = SOAL[idxSoal];
+  const terakhir = idxSoal === SOAL.length - 1;
+
+  elCard.innerHTML = `
+    <div class="layar">
+      <div class="kuis-head">
+        <span class="kuis-nomor">Soal ${idxSoal + 1}<small>/${SOAL.length}</small></span>
+        <div class="kuis-bar"><span style="width:${(jumlahTerjawab() / SOAL.length) * 100}%"></span></div>
+        ${tombolSuaraHTML()}
+      </div>
+
+      <div class="kuis-body">
+        ${isiSoalHTML(s)}
+
+        <div class="kuis-navigasi">
+          ${idxSoal > 0 ? `<button class="comic-btn comic-btn-ghost" id="btnSebelumnya"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</button>` : "<span></span>"}
+          <button class="comic-btn comic-btn-primary" id="btnLanjut" ${jawabanSiswa[idxSoal] === undefined ? "disabled" : ""}>
+            ${terakhir ? 'Selesai <i class="fa-solid fa-flag-checkered"></i>' : 'Lanjut <i class="fa-solid fa-arrow-right"></i>'}
+          </button>
+        </div>
       </div>
     </div>`;
 
+  tandaiPilihan();
   elCard.querySelectorAll(".opsi").forEach((btn) =>
     btn.addEventListener("click", () => pilihJawaban(Number(btn.dataset.i)))
   );
   document.getElementById("btnSuara").addEventListener("click", gantiSuara);
+  document.getElementById("btnLanjut").addEventListener("click", lanjut);
+  document.getElementById("btnSebelumnya")?.addEventListener("click", sebelumnya);
 
   guruBilang(
     acak([
       `Soal nomor ${idxSoal + 1}! Baca baik-baik, ya.`,
       `Ayo, ${namaPanggilan}, kamu pasti bisa!`,
       `Soal ${idxSoal + 1}. Pelan-pelan saja, tidak usah terburu-buru.`,
-      `Coba perhatikan soal ini baik-baik!`,
+      "Coba perhatikan soal ini baik-baik!",
     ]),
     { poseAkhir: "nunjuk" }
   );
 }
 
+/** pilihan yang sedang dipilih siswa diberi tanda (bukan tanda benar/salah) */
+function tandaiPilihan() {
+  elCard.querySelectorAll(".opsi").forEach((btn, j) =>
+    btn.classList.toggle("is-pilih", j === jawabanSiswa[idxSoal])
+  );
+}
+
 function pilihJawaban(i) {
-  if (sudahJawab) return;
-  sudahJawab = true;
-
-  const s = SOAL[idxSoal];
-  const benar = i === s.jawaban;
+  if (mode !== "soal") return;
+  suaraKlik();
   jawabanSiswa[idxSoal] = i;
-  if (benar) jumlahBenar++;
+  tandaiPilihan();
+  elCard.querySelector(".kuis-bar span").style.width = `${(jumlahTerjawab() / SOAL.length) * 100}%`;
 
-  // warnai pilihan: yang benar hijau, pilihan salah merah, sisanya redup
-  elCard.querySelectorAll(".opsi").forEach((btn, j) => {
-    btn.disabled = true;
-    if (j === s.jawaban) btn.classList.add("is-benar");
-    else if (j === i) btn.classList.add("is-salah");
-    else btn.classList.add("is-redup");
-  });
-
-  // update skor & progres
-  const elSkor = document.getElementById("skor");
-  elSkor.innerHTML = `<i class="fa-solid fa-star"></i> ${Math.round(jumlahBenar * POIN_PER_SOAL)}`;
-  if (benar) elSkor.classList.add("is-naik");
-  elCard.querySelector(".kuis-bar span").style.width = `${((idxSoal + 1) / SOAL.length) * 100}%`;
-
-  // umpan balik + tombol lanjut
-  const terakhir = idxSoal === SOAL.length - 1;
-  const umpan = document.getElementById("umpan");
-  umpan.className = `kuis-umpan ${benar ? "is-benar" : "is-salah"}`;
-  umpan.innerHTML = `
-    <span class="umpan-ikon">${benar ? "🎉" : "💡"}</span>
-    <p class="umpan-teks">
-      <strong>${benar ? "Benar!" : `Belum tepat. Jawabannya ${HURUF[s.jawaban]}.`}</strong>
-      ${esc(s.penjelasan)}
-    </p>
-    <button class="comic-btn comic-btn-primary" id="btnLanjut">
-      ${terakhir ? 'Lihat Nilai <i class="fa-solid fa-flag-checkered"></i>' : 'Lanjut <i class="fa-solid fa-arrow-right"></i>'}
-    </button>`;
-  umpan.hidden = false;
-  document.getElementById("btnLanjut").addEventListener("click", lanjut);
-  document.getElementById("btnLanjut").focus({ preventScroll: true });
-  // di HP kotak penjelasan + tombol Lanjut ada di bawah layar -> gulir ke sana
-  if (layarHP.matches) setTimeout(() => gulirTerlihat(document.getElementById("btnLanjut")), 60);
-
-  if (benar) {
-    suaraBenar();
-    guruBilang(acak([
-      `Hebat, ${namaPanggilan}! Jawabanmu benar! 🎉`,
-      "Tepat sekali! Kamu pandai mengenali majas! ⭐",
-      "Bagus! Benar sekali! 👏",
-      "Mantap! Ayo, lanjut ke soal berikutnya!",
-    ]));
-  } else {
-    suaraSalah();
-    guruBilang(acak([
-      "Hmm, belum tepat. Tidak apa-apa, baca penjelasannya, ya! 💡",
-      "Yah, sedikit lagi! Coba lihat penjelasannya.",
-      "Belum benar, tetapi kamu sudah berani mencoba! 💪",
-    ]), { poseAkhir: "bicara" });
-  }
+  const btnLanjut = document.getElementById("btnLanjut");
+  btnLanjut.disabled = false;
+  btnLanjut.focus({ preventScroll: true });
+  // di HP tombol Lanjut ada di bawah layar -> gulir ke sana
+  if (layarHP.matches) setTimeout(() => gulirTerlihat(btnLanjut), 60);
 }
 
 function lanjut() {
-  if (!sudahJawab) return;
+  if (jawabanSiswa[idxSoal] === undefined) return;
   suaraKlik();
   if (idxSoal < SOAL.length - 1) {
     idxSoal++;
@@ -484,6 +488,13 @@ function lanjut() {
   } else {
     renderHasil();
   }
+}
+
+function sebelumnya() {
+  if (idxSoal === 0) return;
+  suaraKlik();
+  idxSoal--;
+  renderSoal();
 }
 
 function gantiSuara() {
@@ -494,10 +505,12 @@ function gantiSuara() {
 }
 
 /* ==========================================================================
-   7) LAYAR HASIL
+   7) LAYAR HASIL — nilai + rekap benar/salah tiap nomor
    ========================================================================== */
 function renderHasil() {
+  mode = "hasil";
   if (musikKuis) musikKuis.berhenti();
+  jumlahBenar = SOAL.filter((s, i) => jawabanSiswa[i] === s.jawaban).length;
   const nilai = Math.round(jumlahBenar * POIN_PER_SOAL);
   const salah = SOAL.length - jumlahBenar;
   const jumlahBintang = nilai >= 80 ? 3 : nilai >= 60 ? 2 : nilai > 0 ? 1 : 0;
@@ -515,18 +528,26 @@ function renderHasil() {
         </div>
         <h1>Kuis Selesai!</h1>
         <div class="nilai-bulat"><b>${nilai}</b><small>NILAI</small></div>
-        <p class="sapa"><b>${esc(user.nama)}</b> menjawab benar <b>${jumlahBenar}</b> dari ${SOAL.length} soal.<br>${pesan}</p>
-        <div class="rekap" aria-label="Rekap jawaban">
-          ${SOAL.map((s, i) => `<span class="${jawabanSiswa[i] === s.jawaban ? "is-benar" : "is-salah"}" title="Soal ${i + 1}">${i + 1}</span>`).join("")}
+        <p class="sapa"><b>${esc(user.nama)}</b> menjawab benar <b>${jumlahBenar}</b> dan salah <b>${salah}</b> dari ${SOAL.length} soal.<br>${pesan}</p>
+        <div class="rekap" aria-label="Rekap jawaban (ketuk nomor untuk melihat pembahasan)">
+          ${SOAL.map((s, i) => {
+            const benar = jawabanSiswa[i] === s.jawaban;
+            return `<button class="${benar ? "is-benar" : "is-salah"}" data-i="${i}" title="Soal ${i + 1}: ${benar ? "benar" : "salah"}">${i + 1}<i class="fa-solid ${benar ? "fa-check" : "fa-xmark"}"></i></button>`;
+          }).join("")}
         </div>
         <p class="status-kirim" id="statusKirim"></p>
         <div class="tombol-baris">
+          <button class="comic-btn comic-btn-primary" id="btnBahas"><i class="fa-solid fa-magnifying-glass"></i> Lihat Pembahasan</button>
           <button class="comic-btn comic-btn-ghost" id="btnUlang"><i class="fa-solid fa-rotate-right"></i> Ulangi Kuis</button>
           <a class="comic-btn comic-btn-primary" href="game.html">Lanjut ke Game <i class="fa-solid fa-gamepad"></i></a>
         </div>
       </div>
     </div>`;
   document.getElementById("btnUlang").addEventListener("click", mulaiKuis);
+  document.getElementById("btnBahas").addEventListener("click", () => { suaraKlik(); renderBahas(0); });
+  elCard.querySelectorAll(".rekap button").forEach((btn) =>
+    btn.addEventListener("click", () => { suaraKlik(); renderBahas(Number(btn.dataset.i)); })
+  );
 
   suaraSelesai();
   if (nilai >= 70) tebarKonfeti();
@@ -535,17 +556,87 @@ function renderHasil() {
   simpanNilai(nilai, salah);
 }
 
-function tebarKonfeti() {
-  const warna = ["#FFC93C", "#FF7AAE", "#4FC3F7", "#3FDDB0", "#8A6BFF"];
-  for (let i = 0; i < 60; i++) {
-    const k = document.createElement("div");
-    k.className = "konfeti";
-    k.style.left = `${Math.random() * 100}vw`;
-    k.style.background = warna[i % warna.length];
-    k.style.animationDuration = `${2 + Math.random() * 2}s`;
-    k.style.animationDelay = `${Math.random() * 0.8}s`;
-    document.body.appendChild(k);
-    setTimeout(() => k.remove(), 5000);
+/** kembali ke layar hasil TANPA mengirim nilai lagi */
+let hasilTersimpan = null;
+function kembaliKeHasil() {
+  if (!hasilTersimpan) return;
+  mode = "hasil";
+  elCard.replaceChildren(hasilTersimpan);
+}
+
+/* ==========================================================================
+   7b) LAYAR PEMBAHASAN — benar/salah tiap soal ditunjukkan di sini
+   ========================================================================== */
+function renderBahas(i) {
+  // simpan layar hasil (sekali saja) supaya bisa kembali tanpa kirim nilai ulang
+  if (mode === "hasil") hasilTersimpan = elCard.firstElementChild;
+  mode = "bahas";
+  idxSoal = i;
+  const s = SOAL[i];
+  const dipilih = jawabanSiswa[i];
+  const benar = dipilih === s.jawaban;
+  const terakhir = i === SOAL.length - 1;
+
+  elCard.innerHTML = `
+    <div class="layar">
+      <div class="kuis-head">
+        <span class="kuis-nomor">Pembahasan ${i + 1}<small>/${SOAL.length}</small></span>
+        <div class="kuis-bar"><span style="width:${((i + 1) / SOAL.length) * 100}%"></span></div>
+        ${tombolSuaraHTML()}
+      </div>
+
+      <div class="kuis-body">
+        ${isiSoalHTML(s)}
+
+        <div class="kuis-umpan ${benar ? "is-benar" : "is-salah"}">
+          <span class="umpan-ikon">${benar ? "🎉" : "💡"}</span>
+          <p class="umpan-teks">
+            <strong>${benar
+              ? `Benar! Jawabanmu ${HURUF[dipilih]}.`
+              : `Salah. Jawabanmu ${HURUF[dipilih]}, jawaban yang benar ${HURUF[s.jawaban]}.`}</strong>
+            ${esc(s.penjelasan)}
+          </p>
+        </div>
+
+        <div class="kuis-navigasi">
+          ${i > 0 ? `<button class="comic-btn comic-btn-ghost" id="btnSebelumnya"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</button>` : `<button class="comic-btn comic-btn-ghost" id="btnKeNilai"><i class="fa-solid fa-star"></i> Nilai</button>`}
+          <button class="comic-btn comic-btn-primary" id="btnLanjut">
+            ${terakhir ? 'Kembali ke Nilai <i class="fa-solid fa-star"></i>' : 'Berikutnya <i class="fa-solid fa-arrow-right"></i>'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  // warnai pilihan: yang benar hijau, pilihan siswa yang salah merah, sisanya redup
+  elCard.querySelectorAll(".opsi").forEach((btn, j) => {
+    btn.disabled = true;
+    if (j === s.jawaban) btn.classList.add("is-benar");
+    else if (j === dipilih) btn.classList.add("is-salah");
+    else btn.classList.add("is-redup");
+  });
+
+  document.getElementById("btnSuara").addEventListener("click", gantiSuara);
+  document.getElementById("btnLanjut").addEventListener("click", () => {
+    suaraKlik();
+    terakhir ? kembaliKeHasil() : renderBahas(i + 1);
+  });
+  document.getElementById("btnSebelumnya")?.addEventListener("click", () => { suaraKlik(); renderBahas(i - 1); });
+  document.getElementById("btnKeNilai")?.addEventListener("click", () => { suaraKlik(); kembaliKeHasil(); });
+
+  if (benar) {
+    suaraBenar();
+    guruBilang(acak([
+      `Soal ${i + 1} benar! Hebat, ${namaPanggilan}! 🎉`,
+      "Tepat sekali! Kamu pandai mengenali majas! ⭐",
+      "Bagus! Jawabanmu benar! 👏",
+    ]));
+  } else {
+    suaraSalah();
+    guruBilang(acak([
+      `Soal ${i + 1} belum tepat. Tidak apa-apa, baca pembahasannya, ya! 💡`,
+      "Yah, sedikit lagi! Coba baca pembahasannya.",
+      "Belum benar, tetapi kamu sudah berani mencoba! 💪",
+    ]), { poseAkhir: "bicara" });
   }
 }
 
@@ -580,14 +671,14 @@ async function simpanNilai(nilai, salah) {
 }
 
 /* ==========================================================================
-   9) KEYBOARD: 1-4 / A-D = jawab, Enter = lanjut
+   9) KEYBOARD: 1-4 / A-D = pilih jawaban, Enter = lanjut
    ========================================================================== */
 document.addEventListener("keydown", (e) => {
-  if (!elCard.querySelector(".kuis-pilihan")) return; // cuma di layar soal
-  const k = e.key.toUpperCase();
+  if (mode !== "soal") return; // cuma di layar soal
+  const k = e.key.toLowerCase();
   const idx = ["1", "2", "3", "4"].indexOf(k) >= 0 ? Number(k) - 1 : HURUF.indexOf(k);
-  if (idx >= 0 && !sudahJawab) pilihJawaban(idx);
-  else if (e.key === "Enter" && sudahJawab && document.activeElement?.id !== "btnLanjut") lanjut();
+  if (idx >= 0) pilihJawaban(idx);
+  else if (e.key === "Enter" && document.activeElement?.id !== "btnLanjut" && document.activeElement?.id !== "btnSebelumnya") lanjut();
 });
 
 /* ==========================================================================
