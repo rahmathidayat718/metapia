@@ -152,22 +152,12 @@
 .opsi.is-salah{ background:#FFE1E1; border-color:#C23A3A; box-shadow:4px 4px 0 #C23A3A; animation:geleng .4s ease; }
 .opsi.is-salah .opsi-huruf{ background:#FF8A8A; }
 .opsi.is-redup{ opacity:.45; }
-
-/* waktu mengerjakan: pilihan yang dipilih siswa (belum ketahuan benar/salah) */
-.opsi.is-pilih{ background:#EFE9FF; border-color:var(--purple-700); box-shadow:4px 4px 0 var(--purple-700); }
-.opsi.is-pilih .opsi-huruf{ background:var(--purple-700); color:#fff; }
-
-/* tombol Sebelumnya / Lanjut di bawah soal & pembahasan */
-.kuis-navigasi{
-  display:flex; justify-content:space-between; align-items:center; gap:12px;
-  margin-top:auto; padding-top:6px;
-  scroll-margin-bottom:calc(var(--tinggi-menu-bawah, 0px) + 14px);
-}
 @keyframes geleng{ 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
 
 /* ---------- umpan balik + tombol lanjut ---------- */
 .kuis-umpan{
   display:flex; align-items:center; gap:14px;
+  margin-top:auto;
   /* HP: waktu digulir ke sini (scrollIntoView), sisakan ruang buat menu bawah
      -> tombol Lanjut gak ketutup menu (dulu ke-tap malah pindah ke Video) */
   scroll-margin-bottom:calc(var(--tinggi-menu-bawah, 0px) + 14px);
@@ -239,19 +229,29 @@
 .nilai-bulat b{ font-family:var(--font-display); font-size:3.4rem; line-height:1; }
 .nilai-bulat small{ font-weight:800; font-size:.8rem; opacity:.85; letter-spacing:1px; }
 
-/* rekap jawaban: kotak kecil hijau (benar) / merah (salah), bisa diketuk
-   untuk membuka pembahasan soal itu */
-.rekap{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:420px; }
-.rekap button{
-  width:40px; height:40px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-  border:2px solid var(--ink); border-radius:10px;
-  font-family:var(--font-display); font-weight:800; font-size:.9rem; line-height:1;
-  color:var(--ink); cursor:pointer;
-  transition:transform .12s;
+/* jumlah soal / benar / salah */
+.hasil-jumlah{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+.kotak-jumlah{
+  min-width:110px;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:8px 16px;
+  background:#EDE6FF; color:var(--purple-700);
+  border:3px solid var(--ink); border-radius:16px;
+  box-shadow:3px 3px 0 var(--ink);
 }
-.rekap button i{ font-size:.65rem; }
-.rekap button:hover{ transform:translateY(-2px); }
+.kotak-jumlah small{ font-weight:800; font-size:.8rem; }
+.kotak-jumlah b{ font-family:var(--font-display); font-size:1.9rem; line-height:1.1; }
+.kotak-jumlah.is-benar{ background:#D9FBEA; color:#0E8A5F; }
+.kotak-jumlah.is-salah{ background:#FFE1E1; color:#C23A3A; }
+
+/* rekap jawaban: 15 kotak kecil hijau/merah */
+.rekap{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.rekap span{
+  width:34px; height:34px;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--ink); border-radius:10px;
+  font-family:var(--font-display); font-weight:800; font-size:.9rem;
+}
 .rekap .is-benar{ background:var(--green); }
 .rekap .is-salah{ background:#FF8A8A; }
 

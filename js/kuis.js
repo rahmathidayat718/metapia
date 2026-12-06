@@ -1,15 +1,12 @@
 /* ==========================================================================
    METAPIA — kuis.js
    Alurnya:
-   1) Layar MULAI      : sapa siswa pakai nama login -> tombol "Mulai Kuis"
-   2) Layar SOAL       : 15 soal pilihan ganda. Siswa cuma MEMILIH jawaban
-                         (boleh diganti / mundur ke soal sebelumnya), benar
-                         atau salahnya BELUM ditunjukkan.
-   3) Layar HASIL      : nilai 0-100 (benar / 15), bintang, rekap benar/salah
-                         tiap nomor, nilai dikirim ke Google Sheet
-   4) Layar PEMBAHASAN : dibuka dari layar hasil. Per soal ditunjukkan
-                         jawaban siswa benar/salah (+ suara), kunci, dan
-                         pembahasannya.
+   1) Layar MULAI  : sapa siswa pakai nama login -> tombol "Mulai Kuis"
+   2) Layar SOAL   : 15 soal pilihan ganda, langsung ketahuan benar/salah
+                     (+ suara "ting-ting" / "tetot") + pembahasan singkat,
+                     Kak Rara ikut komentar
+   3) Layar HASIL  : nilai 0-100, jumlah soal / benar / salah, rekap tiap
+                     nomor, nilai dikirim ke Google Sheet
 
    Tingkat soal (Mudah / Sedang / HOTS) SENGAJA DICAMPUR dan TIDAK
    ditampilkan ke siswa: urutannya persis seperti di kisi-kisi guru.
@@ -17,7 +14,7 @@
    Soal diambil dari docs/Soal_Kuis_Metapia_Revisi.docx (revisi ahli
    media). Nomor, TP, dan level kognitifnya ditulis di komentar tiap soal.
 
-   Bisa juga pakai keyboard: tombol 1-4 / A-D buat memilih, Enter buat lanjut.
+   Bisa juga pakai keyboard: tombol 1-4 / A-D buat jawab, Enter buat lanjut.
    ========================================================================== */
 
 /* ==========================================================================
@@ -27,7 +24,7 @@
    - tanya      : pertanyaannya
    - pilihan    : 4 pilihan jawaban (urutan a, b, c, d)
    - jawaban    : index jawaban benar -> 0 = a, 1 = b, 2 = c, 3 = d
-   - penjelasan : pembahasan, muncul di layar Pembahasan setelah kuis selesai
+   - penjelasan : pembahasan, muncul setelah siswa menjawab
    ========================================================================== */
 const PERINTAH = "Pilihlah jawaban yang paling tepat!";
 
@@ -204,7 +201,7 @@ const namaPanggilan = user.nama.split(" ")[0];
 let idxSoal = 0;
 let jumlahBenar = 0;
 let jawabanSiswa = []; // index pilihan siswa per soal
-let mode = "mulai"; // "mulai" | "soal" | "hasil" | "bahas"
+let sudahJawab = false;
 let suaraNyala = true;
 
 const elCard = document.getElementById("kuisCard");
@@ -334,12 +331,17 @@ function nada(frekuensi, mulai, durasi, volume = 0.08, tipe = "sine") {
 /* musik latar kuis (santai, lihat js/musik.js). Ikut tombol suara. */
 const musikKuis = window.MusikLatar ? new MusikLatar("kuis", { nyala: () => suaraNyala }) : null;
 
-function suaraBenar() { nada(523, 0, 0.15); nada(659, 0.1, 0.15); nada(784, 0.2, 0.3); }
-// suara salah: dulu nadanya terlalu rendah (220 Hz) & pelan -> di speaker HP/
-// laptop hampir gak kedengeran. Sekarang lebih tinggi, gelombang kotak, & keras.
+// benar: "ting-ting-ting" naik, dibikin keras (dobel sine + triangle)
+function suaraBenar() {
+  [[523, 0, 0.18], [659, 0.12, 0.18], [784, 0.24, 0.4]].forEach(([f, m, d]) => {
+    nada(f, m, d, 0.3); nada(f, m, d, 0.2, "triangle");
+  });
+}
+// salah: bunyi buzzer "te-tot" yang keras. Nadanya sengaja gak terlalu rendah
+// (dulu 220 Hz, pelan) supaya tetap jelas di speaker HP/laptop.
 function suaraSalah() {
-  nada(392, 0, 0.22, 0.3, "square"); nada(392, 0, 0.22, 0.3, "sawtooth");
-  nada(262, 0.2, 0.45, 0.3, "square"); nada(262, 0.2, 0.45, 0.3, "sawtooth");
+  nada(370, 0, 0.26, 0.35, "square"); nada(370, 0, 0.26, 0.3, "sawtooth"); // "te"
+  nada(185, 0.28, 0.6, 0.35, "square"); nada(185, 0.28, 0.6, 0.3, "sawtooth"); // "tot"
 }
 function suaraKlik() { nada(600, 0, 0.08, 0.05); }
 function suaraSelesai() { [523, 659, 784, 1047].forEach((f, i) => nada(f, i * 0.12, 0.3)); }
@@ -379,24 +381,30 @@ function mulaiKuis() {
   idxSoal = 0;
   jumlahBenar = 0;
   jawabanSiswa = [];
-  hasilTersimpan = null;
   renderSoal();
 }
 
 /* ==========================================================================
-   6) LAYAR SOAL — siswa cuma memilih, benar/salah belum ditunjukkan
+   6) LAYAR SOAL
    ========================================================================== */
-function tombolSuaraHTML() {
-  return `<button class="btn-suara ${suaraNyala ? "" : "is-muted"}" id="btnSuara" title="Nyalakan/matikan suara">
-          <i class="fa-solid ${suaraNyala ? "fa-volume-high" : "fa-volume-xmark"}"></i>
-        </button>`;
-}
-
-/** isi soal (perintah, kutipan, pertanyaan, pilihan) — dipakai layar soal & pembahasan */
-function isiSoalHTML(s) {
+function renderSoal() {
+  const s = SOAL[idxSoal];
+  sudahJawab = false;
   // kutipan 1 baris diberi tanda petik; daftar kalimat (1)(2)(3) tidak
   const kutipan = s.kutipan ? (s.kutipan.includes("\n") ? esc(s.kutipan) : `“${esc(s.kutipan)}”`) : "";
-  return `
+
+  elCard.innerHTML = `
+    <div class="layar">
+      <div class="kuis-head">
+        <span class="kuis-nomor">Soal ${idxSoal + 1}<small>/${SOAL.length}</small></span>
+        <div class="kuis-bar"><span style="width:${(idxSoal / SOAL.length) * 100}%"></span></div>
+        <span class="kuis-skor" id="skor"><i class="fa-solid fa-star"></i> ${Math.round(jumlahBenar * POIN_PER_SOAL)}</span>
+        <button class="btn-suara ${suaraNyala ? "" : "is-muted"}" id="btnSuara" title="Nyalakan/matikan suara">
+          <i class="fa-solid ${suaraNyala ? "fa-volume-high" : "fa-volume-xmark"}"></i>
+        </button>
+      </div>
+
+      <div class="kuis-body">
         <span class="kuis-perintah">${esc(s.perintah || PERINTAH)}</span>
         ${kutipan ? `<blockquote class="kuis-kutipan">${kutipan}</blockquote>` : ""}
         <h2 class="kuis-tanya">${esc(s.tanya)}</h2>
@@ -407,80 +415,90 @@ function isiSoalHTML(s) {
               <span class="opsi-huruf">${HURUF[i]}</span>
               <span class="opsi-teks">${esc(p)}</span>
             </button>`).join("")}
-        </div>`;
-}
-
-function jumlahTerjawab() {
-  return jawabanSiswa.filter((j) => j !== undefined).length;
-}
-
-function renderSoal() {
-  mode = "soal";
-  const s = SOAL[idxSoal];
-  const terakhir = idxSoal === SOAL.length - 1;
-
-  elCard.innerHTML = `
-    <div class="layar">
-      <div class="kuis-head">
-        <span class="kuis-nomor">Soal ${idxSoal + 1}<small>/${SOAL.length}</small></span>
-        <div class="kuis-bar"><span style="width:${(jumlahTerjawab() / SOAL.length) * 100}%"></span></div>
-        ${tombolSuaraHTML()}
-      </div>
-
-      <div class="kuis-body">
-        ${isiSoalHTML(s)}
-
-        <div class="kuis-navigasi">
-          ${idxSoal > 0 ? `<button class="comic-btn comic-btn-ghost" id="btnSebelumnya"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</button>` : "<span></span>"}
-          <button class="comic-btn comic-btn-primary" id="btnLanjut" ${jawabanSiswa[idxSoal] === undefined ? "disabled" : ""}>
-            ${terakhir ? 'Selesai <i class="fa-solid fa-flag-checkered"></i>' : 'Lanjut <i class="fa-solid fa-arrow-right"></i>'}
-          </button>
         </div>
+
+        <div class="kuis-umpan" id="umpan" hidden></div>
       </div>
     </div>`;
 
-  tandaiPilihan();
   elCard.querySelectorAll(".opsi").forEach((btn) =>
     btn.addEventListener("click", () => pilihJawaban(Number(btn.dataset.i)))
   );
   document.getElementById("btnSuara").addEventListener("click", gantiSuara);
-  document.getElementById("btnLanjut").addEventListener("click", lanjut);
-  document.getElementById("btnSebelumnya")?.addEventListener("click", sebelumnya);
 
   guruBilang(
     acak([
       `Soal nomor ${idxSoal + 1}! Baca baik-baik, ya.`,
       `Ayo, ${namaPanggilan}, kamu pasti bisa!`,
       `Soal ${idxSoal + 1}. Pelan-pelan saja, tidak usah terburu-buru.`,
-      "Coba perhatikan soal ini baik-baik!",
+      `Coba perhatikan soal ini baik-baik!`,
     ]),
     { poseAkhir: "nunjuk" }
   );
 }
 
-/** pilihan yang sedang dipilih siswa diberi tanda (bukan tanda benar/salah) */
-function tandaiPilihan() {
-  elCard.querySelectorAll(".opsi").forEach((btn, j) =>
-    btn.classList.toggle("is-pilih", j === jawabanSiswa[idxSoal])
-  );
-}
-
 function pilihJawaban(i) {
-  if (mode !== "soal") return;
-  suaraKlik();
-  jawabanSiswa[idxSoal] = i;
-  tandaiPilihan();
-  elCard.querySelector(".kuis-bar span").style.width = `${(jumlahTerjawab() / SOAL.length) * 100}%`;
+  if (sudahJawab) return;
+  sudahJawab = true;
 
-  const btnLanjut = document.getElementById("btnLanjut");
-  btnLanjut.disabled = false;
-  btnLanjut.focus({ preventScroll: true });
-  // di HP tombol Lanjut ada di bawah layar -> gulir ke sana
-  if (layarHP.matches) setTimeout(() => gulirTerlihat(btnLanjut), 60);
+  const s = SOAL[idxSoal];
+  const benar = i === s.jawaban;
+  jawabanSiswa[idxSoal] = i;
+  if (benar) jumlahBenar++;
+
+  // warnai pilihan: yang benar hijau, pilihan salah merah, sisanya redup
+  elCard.querySelectorAll(".opsi").forEach((btn, j) => {
+    btn.disabled = true;
+    if (j === s.jawaban) btn.classList.add("is-benar");
+    else if (j === i) btn.classList.add("is-salah");
+    else btn.classList.add("is-redup");
+  });
+
+  // update skor & progres
+  const elSkor = document.getElementById("skor");
+  elSkor.innerHTML = `<i class="fa-solid fa-star"></i> ${Math.round(jumlahBenar * POIN_PER_SOAL)}`;
+  if (benar) elSkor.classList.add("is-naik");
+  elCard.querySelector(".kuis-bar span").style.width = `${((idxSoal + 1) / SOAL.length) * 100}%`;
+
+  // umpan balik + tombol lanjut
+  const terakhir = idxSoal === SOAL.length - 1;
+  const umpan = document.getElementById("umpan");
+  umpan.className = `kuis-umpan ${benar ? "is-benar" : "is-salah"}`;
+  umpan.innerHTML = `
+    <span class="umpan-ikon">${benar ? "🎉" : "💡"}</span>
+    <p class="umpan-teks">
+      <strong>${benar ? "Benar!" : `Belum tepat. Jawabannya ${HURUF[s.jawaban]}.`}</strong>
+      ${esc(s.penjelasan)}
+    </p>
+    <button class="comic-btn comic-btn-primary" id="btnLanjut">
+      ${terakhir ? 'Lihat Nilai <i class="fa-solid fa-flag-checkered"></i>' : 'Lanjut <i class="fa-solid fa-arrow-right"></i>'}
+    </button>`;
+  umpan.hidden = false;
+  document.getElementById("btnLanjut").addEventListener("click", lanjut);
+  document.getElementById("btnLanjut").focus({ preventScroll: true });
+  // di HP kotak penjelasan + tombol Lanjut ada di bawah layar -> gulir ke sana
+  if (layarHP.matches) setTimeout(() => gulirTerlihat(document.getElementById("btnLanjut")), 60);
+
+  if (benar) {
+    suaraBenar();
+    guruBilang(acak([
+      `Hebat, ${namaPanggilan}! Jawabanmu benar! 🎉`,
+      "Tepat sekali! Kamu pandai mengenali majas! ⭐",
+      "Bagus! Benar sekali! 👏",
+      "Mantap! Ayo, lanjut ke soal berikutnya!",
+    ]));
+  } else {
+    suaraSalah();
+    guruBilang(acak([
+      "Hmm, belum tepat. Tidak apa-apa, baca penjelasannya, ya! 💡",
+      "Yah, sedikit lagi! Coba lihat penjelasannya.",
+      "Belum benar, tetapi kamu sudah berani mencoba! 💪",
+    ]), { poseAkhir: "bicara" });
+  }
 }
 
 function lanjut() {
-  if (jawabanSiswa[idxSoal] === undefined) return;
+  if (!sudahJawab) return;
   suaraKlik();
   if (idxSoal < SOAL.length - 1) {
     idxSoal++;
@@ -488,13 +506,6 @@ function lanjut() {
   } else {
     renderHasil();
   }
-}
-
-function sebelumnya() {
-  if (idxSoal === 0) return;
-  suaraKlik();
-  idxSoal--;
-  renderSoal();
 }
 
 function gantiSuara() {
@@ -505,12 +516,10 @@ function gantiSuara() {
 }
 
 /* ==========================================================================
-   7) LAYAR HASIL — nilai + rekap benar/salah tiap nomor
+   7) LAYAR HASIL
    ========================================================================== */
 function renderHasil() {
-  mode = "hasil";
   if (musikKuis) musikKuis.berhenti();
-  jumlahBenar = SOAL.filter((s, i) => jawabanSiswa[i] === s.jawaban).length;
   const nilai = Math.round(jumlahBenar * POIN_PER_SOAL);
   const salah = SOAL.length - jumlahBenar;
   const jumlahBintang = nilai >= 80 ? 3 : nilai >= 60 ? 2 : nilai > 0 ? 1 : 0;
@@ -528,26 +537,23 @@ function renderHasil() {
         </div>
         <h1>Kuis Selesai!</h1>
         <div class="nilai-bulat"><b>${nilai}</b><small>NILAI</small></div>
-        <p class="sapa"><b>${esc(user.nama)}</b> menjawab benar <b>${jumlahBenar}</b> dan salah <b>${salah}</b> dari ${SOAL.length} soal.<br>${pesan}</p>
-        <div class="rekap" aria-label="Rekap jawaban (ketuk nomor untuk melihat pembahasan)">
-          ${SOAL.map((s, i) => {
-            const benar = jawabanSiswa[i] === s.jawaban;
-            return `<button class="${benar ? "is-benar" : "is-salah"}" data-i="${i}" title="Soal ${i + 1}: ${benar ? "benar" : "salah"}">${i + 1}<i class="fa-solid ${benar ? "fa-check" : "fa-xmark"}"></i></button>`;
-          }).join("")}
+        <div class="hasil-jumlah">
+          <div class="kotak-jumlah"><small>Jumlah Soal</small><b>${SOAL.length}</b></div>
+          <div class="kotak-jumlah is-benar"><small>Benar</small><b>${jumlahBenar}</b></div>
+          <div class="kotak-jumlah is-salah"><small>Salah</small><b>${salah}</b></div>
+        </div>
+        <p class="sapa">${pesan}</p>
+        <div class="rekap" aria-label="Rekap jawaban">
+          ${SOAL.map((s, i) => `<span class="${jawabanSiswa[i] === s.jawaban ? "is-benar" : "is-salah"}" title="Soal ${i + 1}">${i + 1}</span>`).join("")}
         </div>
         <p class="status-kirim" id="statusKirim"></p>
         <div class="tombol-baris">
-          <button class="comic-btn comic-btn-primary" id="btnBahas"><i class="fa-solid fa-magnifying-glass"></i> Lihat Pembahasan</button>
           <button class="comic-btn comic-btn-ghost" id="btnUlang"><i class="fa-solid fa-rotate-right"></i> Ulangi Kuis</button>
           <a class="comic-btn comic-btn-primary" href="game.html">Lanjut ke Game <i class="fa-solid fa-gamepad"></i></a>
         </div>
       </div>
     </div>`;
   document.getElementById("btnUlang").addEventListener("click", mulaiKuis);
-  document.getElementById("btnBahas").addEventListener("click", () => { suaraKlik(); renderBahas(0); });
-  elCard.querySelectorAll(".rekap button").forEach((btn) =>
-    btn.addEventListener("click", () => { suaraKlik(); renderBahas(Number(btn.dataset.i)); })
-  );
 
   suaraSelesai();
   if (nilai >= 70) tebarKonfeti();
@@ -556,87 +562,17 @@ function renderHasil() {
   simpanNilai(nilai, salah);
 }
 
-/** kembali ke layar hasil TANPA mengirim nilai lagi */
-let hasilTersimpan = null;
-function kembaliKeHasil() {
-  if (!hasilTersimpan) return;
-  mode = "hasil";
-  elCard.replaceChildren(hasilTersimpan);
-}
-
-/* ==========================================================================
-   7b) LAYAR PEMBAHASAN — benar/salah tiap soal ditunjukkan di sini
-   ========================================================================== */
-function renderBahas(i) {
-  // simpan layar hasil (sekali saja) supaya bisa kembali tanpa kirim nilai ulang
-  if (mode === "hasil") hasilTersimpan = elCard.firstElementChild;
-  mode = "bahas";
-  idxSoal = i;
-  const s = SOAL[i];
-  const dipilih = jawabanSiswa[i];
-  const benar = dipilih === s.jawaban;
-  const terakhir = i === SOAL.length - 1;
-
-  elCard.innerHTML = `
-    <div class="layar">
-      <div class="kuis-head">
-        <span class="kuis-nomor">Pembahasan ${i + 1}<small>/${SOAL.length}</small></span>
-        <div class="kuis-bar"><span style="width:${((i + 1) / SOAL.length) * 100}%"></span></div>
-        ${tombolSuaraHTML()}
-      </div>
-
-      <div class="kuis-body">
-        ${isiSoalHTML(s)}
-
-        <div class="kuis-umpan ${benar ? "is-benar" : "is-salah"}">
-          <span class="umpan-ikon">${benar ? "🎉" : "💡"}</span>
-          <p class="umpan-teks">
-            <strong>${benar
-              ? `Benar! Jawabanmu ${HURUF[dipilih]}.`
-              : `Salah. Jawabanmu ${HURUF[dipilih]}, jawaban yang benar ${HURUF[s.jawaban]}.`}</strong>
-            ${esc(s.penjelasan)}
-          </p>
-        </div>
-
-        <div class="kuis-navigasi">
-          ${i > 0 ? `<button class="comic-btn comic-btn-ghost" id="btnSebelumnya"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</button>` : `<button class="comic-btn comic-btn-ghost" id="btnKeNilai"><i class="fa-solid fa-star"></i> Nilai</button>`}
-          <button class="comic-btn comic-btn-primary" id="btnLanjut">
-            ${terakhir ? 'Kembali ke Nilai <i class="fa-solid fa-star"></i>' : 'Berikutnya <i class="fa-solid fa-arrow-right"></i>'}
-          </button>
-        </div>
-      </div>
-    </div>`;
-
-  // warnai pilihan: yang benar hijau, pilihan siswa yang salah merah, sisanya redup
-  elCard.querySelectorAll(".opsi").forEach((btn, j) => {
-    btn.disabled = true;
-    if (j === s.jawaban) btn.classList.add("is-benar");
-    else if (j === dipilih) btn.classList.add("is-salah");
-    else btn.classList.add("is-redup");
-  });
-
-  document.getElementById("btnSuara").addEventListener("click", gantiSuara);
-  document.getElementById("btnLanjut").addEventListener("click", () => {
-    suaraKlik();
-    terakhir ? kembaliKeHasil() : renderBahas(i + 1);
-  });
-  document.getElementById("btnSebelumnya")?.addEventListener("click", () => { suaraKlik(); renderBahas(i - 1); });
-  document.getElementById("btnKeNilai")?.addEventListener("click", () => { suaraKlik(); kembaliKeHasil(); });
-
-  if (benar) {
-    suaraBenar();
-    guruBilang(acak([
-      `Soal ${i + 1} benar! Hebat, ${namaPanggilan}! 🎉`,
-      "Tepat sekali! Kamu pandai mengenali majas! ⭐",
-      "Bagus! Jawabanmu benar! 👏",
-    ]));
-  } else {
-    suaraSalah();
-    guruBilang(acak([
-      `Soal ${i + 1} belum tepat. Tidak apa-apa, baca pembahasannya, ya! 💡`,
-      "Yah, sedikit lagi! Coba baca pembahasannya.",
-      "Belum benar, tetapi kamu sudah berani mencoba! 💪",
-    ]), { poseAkhir: "bicara" });
+function tebarKonfeti() {
+  const warna = ["#FFC93C", "#FF7AAE", "#4FC3F7", "#3FDDB0", "#8A6BFF"];
+  for (let i = 0; i < 60; i++) {
+    const k = document.createElement("div");
+    k.className = "konfeti";
+    k.style.left = `${Math.random() * 100}vw`;
+    k.style.background = warna[i % warna.length];
+    k.style.animationDuration = `${2 + Math.random() * 2}s`;
+    k.style.animationDelay = `${Math.random() * 0.8}s`;
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 5000);
   }
 }
 
@@ -671,14 +607,14 @@ async function simpanNilai(nilai, salah) {
 }
 
 /* ==========================================================================
-   9) KEYBOARD: 1-4 / A-D = pilih jawaban, Enter = lanjut
+   9) KEYBOARD: 1-4 / A-D = jawab, Enter = lanjut
    ========================================================================== */
 document.addEventListener("keydown", (e) => {
-  if (mode !== "soal") return; // cuma di layar soal
+  if (!elCard.querySelector(".kuis-pilihan")) return; // cuma di layar soal
   const k = e.key.toLowerCase();
   const idx = ["1", "2", "3", "4"].indexOf(k) >= 0 ? Number(k) - 1 : HURUF.indexOf(k);
-  if (idx >= 0) pilihJawaban(idx);
-  else if (e.key === "Enter" && document.activeElement?.id !== "btnLanjut" && document.activeElement?.id !== "btnSebelumnya") lanjut();
+  if (idx >= 0 && !sudahJawab) pilihJawaban(idx);
+  else if (e.key === "Enter" && sudahJawab && document.activeElement?.id !== "btnLanjut") lanjut();
 });
 
 /* ==========================================================================

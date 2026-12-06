@@ -35,7 +35,7 @@
   const LAGU_METAPIA = {
     /* KUIS — santai, pelan, gak ramai (F mayor) */
     kuis: {
-      tempo: 84, volume: 0.1,
+      tempo: 84, volume: 0.22, // dikeraskan (dulu 0.1, kurang terdengar)
       melodiTipe: "sine", melodiVol: 0.9, gate: 0.95,
       akor: ["F3 A3 C4", "D3 F3 A3", "Bb2 D3 F3", "C3 E3 G3", "F3 A3 C4", "A2 C3 E3", "Bb2 D3 F3", "C3 E3 G3"],
       melodi: [
