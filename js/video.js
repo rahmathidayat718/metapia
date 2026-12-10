@@ -31,7 +31,7 @@
 const VIDEO = {
   judul: "Video Majas",                                  // tulisan di kotak kuning pojok
   ajakan: "Ayo, kita tonton video majas bersama! 🎬",     // balon kata bocah kiri (pendek aja)
-  file: "assets/video/video-majas.mp4",                  // file MP4 di assets/video/ (bisa offline)
+  file: "assets/video/video-majas-v2.mp4",                 // file MP4 di assets/video/ (bisa offline)
   rasio: "3 / 2",                                        // bentuk video (lebar / tinggi). YouTube biasanya "16 / 9"
   link: "",                                              // link YouTube / Google Drive (dipakai kalau file kosong)
 };
@@ -145,6 +145,19 @@ function tampilkanCover() {
    ========================================================================== */
 let sedangSimpan = false;
 let persenSimpan = 0;
+
+/* video diganti (nama file baru) -> hapus simpanan video LAMA di perangkat
+   biar memori gak kebuang & siswa bisa menyimpan video yang baru */
+async function hapusVideoLama() {
+  if (!urlFile || !("caches" in window)) return;
+  try {
+    const c = await caches.open(CACHE_VIDEO);
+    for (const req of await c.keys()) {
+      if (req.url.split("?")[0] !== urlFile.split("?")[0]) await c.delete(req);
+    }
+  } catch (e) { /* abaikan */ }
+}
+hapusVideoLama();
 
 async function videoTersimpan() {
   if (!urlFile || !("caches" in window)) return false;
