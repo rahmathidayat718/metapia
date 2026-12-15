@@ -11,7 +11,7 @@
    Tingkat soal (Mudah / Sedang / HOTS) SENGAJA DICAMPUR dan TIDAK
    ditampilkan ke siswa: urutannya persis seperti di kisi-kisi guru.
 
-   Soal diambil dari docs/Soal_Kuis_Metapia_Revisi_Ahli.docx (revisi ahli).
+   Soal diambil dari docs/Soal_Kuis_Metapia_Revisi_Ahli_2.docx (revisi ahli).
    Nomor, jenis majas, TP, dan level kognitifnya ditulis di komentar tiap soal.
 
    Bisa juga pakai keyboard: tombol 1-4 / A-D buat jawab, Enter buat lanjut.
@@ -34,8 +34,8 @@ const SOAL = [
     pilihan: [
       "gaya bahasa yang memakai kata dengan arti sebenarnya",
       "gaya bahasa yang memakai kata kiasan agar lebih menarik",
-      "kalimat yang menceritakan kejadian sesuai kenyataan",
-      "kalimat yang memakai kata-kata baku sesuai kamus",
+      "gaya bahasa yang menceritakan kejadian sesuai kenyataan",
+      "gaya bahasa yang memakai kata-kata baku sesuai kamus",
     ],
     jawaban: 1,
     penjelasan: "Majas adalah gaya bahasa yang memakai kata-kata kiasan, yaitu kata yang artinya bukan arti sebenarnya, supaya kalimat lebih hidup dan menarik.",
@@ -43,13 +43,13 @@ const SOAL = [
   { // No. 2 — Metafora, TP 2, C3 — Sedang
     tanya: "Kalimat yang mengandung majas metafora adalah ....",
     pilihan: [
-      "Ibu bagaikan matahari bagi keluarga kami.",
-      "Matahari tersenyum hangat pada keluarga kami.",
+      "Matahari tersenyum hangat pagi ini.",
+      "Ibu memasak seribu piring nasi setiap hari.",
       "Ibu adalah matahari bagi keluarga kami.",
-      "Ibu memasak seribu piring untuk keluarga kami.",
+      "Ibu memasak nasi di dapur setiap pagi.",
     ],
     jawaban: 2,
-    penjelasan: "Ibu langsung disebut “matahari”, simbol pemberi kehangatan. Ini metafora. Pilihan a memakai kata “bagaikan”, jadi bukan metafora. Pilihan b personifikasi, pilihan d hiperbola.",
+    penjelasan: "Ibu langsung disebut “matahari”, simbol pemberi kehangatan bagi keluarga. Ini metafora. Pilihan a personifikasi, pilihan b hiperbola, dan pilihan d bukan majas.",
   },
   { // No. 3 — Personifikasi, TP 3, C5 — HOTS
     tanya: "Kalimat “Sepatuku sudah sangat tua.” diubah menjadi majas personifikasi. Kalimat yang tepat adalah ....",
@@ -96,10 +96,17 @@ const SOAL = [
     penjelasan: "Gelas dibuat seolah-olah bisa marah seperti manusia, jadi kalimat itu personifikasi, bukan metafora.",
   },
   { // No. 7 — Metafora, TP 2, C2 — Mudah
-    tanya: "Kalimat “Ayah adalah tulang punggung keluarga kami.” termasuk majas ....",
-    pilihan: ["personifikasi", "metafora", "hiperbola", "simile"],
+    perintah: "Bacalah kalimat berikut!",
+    kutipan: "Andi selalu membaca buku setiap ada waktu luang. Teman-temannya menjulukinya kutu buku.",
+    tanya: "Makna kutu buku pada kalimat tersebut adalah ....",
+    pilihan: [
+      "serangga kecil yang hidup di buku",
+      "anak yang sangat suka membaca",
+      "anak yang sering merobek halaman buku",
+      "anak yang suka menjual buku bekas",
+    ],
     jawaban: 1,
-    penjelasan: "Ayah langsung disebut “tulang punggung”, simbol orang yang menanggung kebutuhan keluarga. Ini metafora karena tidak memakai kata “seperti” atau “bagaikan”.",
+    penjelasan: "Kutu buku adalah metafora untuk orang yang sangat suka membaca. Andi bukan benar-benar kutu, tetapi disebut kutu buku karena selalu membaca.",
   },
   { // No. 8 — Umum, TP 2, C4 — HOTS
     perintah: "Perhatikan kalimat berikut!",
@@ -117,13 +124,13 @@ const SOAL = [
   { // No. 9 — Personifikasi, TP 2, C3 — Sedang
     tanya: "Contoh kalimat majas personifikasi adalah ....",
     pilihan: [
-      "Pintu itu seperti mulut raksasa yang terbuka.",
-      "Pintu itu adalah penjaga setia rumah kami.",
-      "Pintu itu menjerit kesakitan saat dibuka.",
-      "Pintu itu dibuka seribu kali dalam sehari.",
+      "Jam dinding itu bulat seperti bulan purnama di langit.",
+      "Jam dinding itu berbunyi setiap satu jam.",
+      "Jam dinding itu memanggilku agar bangun.",
+      "Jam dinding itu berdetak sejuta kali sehari.",
     ],
     jawaban: 2,
-    penjelasan: "Pintu dibuat seolah-olah bisa menjerit kesakitan seperti manusia. Ini personifikasi. Pilihan a memakai kata “seperti”, pilihan b metafora, pilihan d hiperbola.",
+    penjelasan: "Jam dinding dibuat seolah-olah bisa memanggil seperti manusia. Ini personifikasi. Pilihan a memakai kata “seperti”, pilihan b bukan majas, dan pilihan d hiperbola.",
   },
   { // No. 10 — Hiperbola, TP 2, C2 — Mudah
     tanya: "Kalimat “Teriakan penonton itu mengguncang seluruh stadion.” termasuk majas ....",
@@ -132,15 +139,15 @@ const SOAL = [
     penjelasan: "Teriakan tidak mungkin benar-benar mengguncang stadion. Keadaannya dilebih-lebihkan supaya terasa sangat keras, jadi kalimat ini hiperbola.",
   },
   { // No. 11 — Metafora, TP 3, C5 — HOTS
-    tanya: "Kalimat “Rino sangat pemberani.” diubah menjadi majas metafora. Kalimat yang tepat adalah ....",
+    tanya: "Kalimat “Saat bertanding sepak bola, Rino sangat pemberani.” diubah menjadi majas metafora. Kalimat yang tepat adalah ....",
     pilihan: [
       "Rino adalah singa di lapangan sepak bola.",
-      "Rino seperti singa di lapangan sepak bola.",
-      "Rino berani melawan seribu musuh sendirian.",
-      "Lapangan bola gemetar melihat Rino datang.",
+      "Rino tidak pernah takut saat bertanding.",
+      "Rino berani melawan seribu pemain sendirian.",
+      "Bola pun takut setiap kali melihat Rino.",
     ],
     jawaban: 0,
-    penjelasan: "Rino langsung disebut “singa”, simbol pemberani. Ini metafora. Pilihan b memakai kata “seperti”, jadi bukan metafora. Pilihan c hiperbola, pilihan d personifikasi.",
+    penjelasan: "Rino langsung disebut “singa”, simbol pemberani. Ini metafora. Pilihan b bukan majas, pilihan c hiperbola, dan pilihan d personifikasi karena bola dibuat seolah-olah bisa takut.",
   },
   { // No. 12 — Umum, TP 2, C3 — Sedang
     perintah: "Perhatikan kalimat berikut!",
@@ -151,11 +158,11 @@ const SOAL = [
     penjelasan: "Kalimat (2) personifikasi karena bulan dibuat seolah-olah bisa tersenyum. Kalimat (4) hiperbola karena suaranya dilebih-lebihkan sampai ke ujung dunia. Kalimat (1) dan (3) menceritakan keadaan sebenarnya, jadi bukan majas.",
   },
   { // No. 13 — Hiperbola, TP 3, C3 — Sedang
-    kutipan: "Tugas dari guru hari ini ... sampai aku belum selesai mengerjakannya.",
+    kutipan: "Tugas dari guru hari ini ... di atas meja belajarku.",
     tanya: "Kata yang tepat untuk melengkapi kalimat bermajas hiperbola berikut adalah ....",
-    pilihan: ["banyak sekali", "menggunung", "menungguku", "seperti bukit"],
+    pilihan: ["tersimpan rapi", "menggunung", "menungguku", "ada dua lembar"],
     jawaban: 1,
-    penjelasan: "Tugas tidak mungkin setinggi gunung, jadi “menggunung” melebih-lebihkan banyaknya tugas (hiperbola). “Banyak sekali” bukan majas, “menungguku” personifikasi, dan “seperti bukit” simile.",
+    penjelasan: "Tugas tidak mungkin benar-benar setinggi gunung, jadi “menggunung” melebih-lebihkan banyaknya tugas (hiperbola). “Menungguku” personifikasi, sedangkan “tersimpan rapi” dan “ada dua lembar” bukan majas.",
   },
   { // No. 14 — Hiperbola, TP 3, C5 — HOTS
     tanya: "Saat lomba lari, Tono berlari sangat cepat sehingga lawannya tertinggal jauh. Kalimat bermajas hiperbola yang paling tepat untuk menggambarkan kejadian itu adalah ....",
