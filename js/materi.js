@@ -703,10 +703,11 @@ function pilihMurid(i) {
   // HP: balon murid ada di atas panggung (tempat yang sama dengan balon guru)
   // -> ekornya pendek, cukup NUNJUK ke arah murid, gak nusuk ke papan tulis
   const hp = window.matchMedia("(max-width:820px), (orientation:portrait) and (max-width:1100px)").matches;
-  const yUjung = hp ? 118 : 136;
+  const yUjung = hp ? 110 : 136;
+  const yLekuk = hp ? 104 : 112;
   balon.querySelectorAll(".tail-desktop, .tail-mobile").forEach((path) => {
     path.setAttribute("d",
-      `M${pangkal} 88 Q${(pangkal + ujung) / 2} 112 ${ujung} ${yUjung} Q${(pangkal + 12 + ujung) / 2 + 3} 112 ${pangkal + 14} 95 Z`);
+      `M${pangkal} 88 Q${(pangkal + ujung) / 2} ${yLekuk} ${ujung} ${yUjung} Q${(pangkal + 12 + ujung) / 2 + 3} ${yLekuk} ${pangkal + 14} 95 Z`);
   });
   balon.style.transformOrigin = `${ujung}% ${yUjung}%`;
 }

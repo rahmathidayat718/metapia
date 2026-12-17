@@ -27,6 +27,11 @@
    warna tema, cukup ubah di satu tempat ini aja, gak perlu cari satu-satu.
    ========================================================================== */
 :root{
+  /* METAPIA selalu bertema TERANG: browser HP bertema gelap diminta jangan
+     menggelapkan warnanya sendiri (balon kata jadi hitam). Pasangannya:
+     <meta name="color-scheme"> di <head> tiap halaman */
+  color-scheme:only light;
+
   /* warna ungu (warna utama brand METAPIA) */
   --purple-900:#2E2359;   /* ungu paling gelap, dipakai buat judul */
   --purple-700:#5B3FD9;   /* ungu utama, dipakai buat tombol & aksen */

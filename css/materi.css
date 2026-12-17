@@ -13,7 +13,7 @@
 #scene .tokoh{ pointer-events:none; }
 
 .kelompok-murid{ position:absolute; inset:0; pointer-events:none; }
-.murid{ bottom:5.5%; height:40%; }
+.murid{ bottom:5.5%; height:43%; } /* ±70% tinggi guru: wajar untuk anak kelas V */
 .murid-1{ left:52%; }  /* Dito — yang ikut ngomong */
 .murid-2{ left:63%; }  /* Sari */
 .murid-3{ left:73%; }  /* Bima */
@@ -21,7 +21,7 @@
 
 /* ---------- balon kata (transform-origin = ujung ekor) ---------- */
 .bubble-guru { left:30%; top:5%;  width:54%; height:32%; transform-origin:8% 123%; }
-.bubble-murid{ left:42%; top:14%; width:48%; height:28%; transform-origin:29% 136%; }
+.bubble-murid{ left:42%; top:11%; width:48%; height:28%; transform-origin:29% 136%; }
 
 /* ==========================================================================
    KATA KUNCI di balon kata: tulis *kata* di data dialog (js/materi.js)
@@ -378,6 +378,10 @@ body.kamera .comic-controls{ position:relative; z-index:6; }
 }
 .dito-pr{ left:22%; height:46%; }
 
+/* kalimat sangat panjang (lebih dari ±150 huruf, diatur js/materi.js):
+   huruf sedikit dikecilkan biar tetap muat di balon kata, terutama di HP */
+.speech-bubble.is-panjang .speech-text > span{ font-size:.88em; }
+
 /* ==========================================================================
    RESPONSIVE — HP: balon guru melebar di atas, guru di kiri bawah,
    murid berjejer kecil di kanan bawah
@@ -386,26 +390,36 @@ body.kamera .comic-controls{ position:relative; z-index:6; }
   /* panggung selebar layar (tombol di bawahnya dapat lebar penuh, gak
      kepotong di HP kecil); panel komiknya sendiri tetap 3:4 di tengah */
   .comic-stage{ width:100%; }
-  .comic-panel{ width:min(100%, calc(var(--tinggi-panggung) * 0.75)); margin:0 auto; }
+  /* HP yang layarnya panjang: panggung ikut meninggi (maks 1,55x lebar) biar
+     ruang kosong di atas kepakai; HP pendek tetap 3:4 */
+  .comic-panel{
+    width:min(100%, calc(var(--tinggi-panggung) * 0.75)); margin:0 auto;
+    aspect-ratio:auto;
+    height:min(var(--tinggi-panggung), calc((100vw / var(--skala) - 48px) * 1.55));
+  }
   @media (max-width:400px){ #btnPrev .btn-label{ display:none; } } /* HP kecil: cukup panah */
 
   /* kaki agak diturunin biar napak di rumput (gak "melayang") */
-  .guru{ left:27%; bottom:-3%; height:58%; }
-  .murid{ bottom:-3%; height:26%; }
-  .murid-1{ left:56%; } .murid-2{ left:67%; } .murid-3{ left:78%; } .murid-4{ left:89%; }
+  /* tinggi murid ±70% guru (dulu cuma 45% -> guru kelihatan kayak raksasa).
+     cqw = batas di panggung yang tinggi, biar murid gak terlalu berdempetan */
+  .guru{ left:15%; bottom:-3%; height:min(52cqh, 74cqw); }
+  .murid{ bottom:-3%; height:min(37cqh, 53cqw); }
+  .murid-1{ left:42%; } .murid-2{ left:58%; } .murid-3{ left:74%; } .murid-4{ left:90%; }
 
   /* SEMUA balon kata (guru & murid) di tempat yang sama: atas panggung.
      Gak pernah nutupin papan tulis. Ekor balon murid nunjuk ke arah murid
      yang ngomong (diatur JS: pilihMurid) */
-  .bubble-guru, .bubble-murid{ left:4%; top:6%; width:92%; height:25%; }
-  .bubble-guru{ transform-origin:39% 137%; }
+  .bubble-guru, .bubble-murid{ left:0; top:.5%; width:100%; height:25.5%; }
+  .speech-bubble.is-panjang .speech-text > span{ font-size:.84em; }
+  .bubble-guru{ transform-origin:17% 143%; }
 
-  /* papan tulis di kanan Ibu Rara, berdiri di rumput: kaki kirinya kelihatan
-     napak tanah di celah antara Ibu Rara & murid, kaki kanannya di belakang murid */
-  .papan{ left:43%; top:35%; width:55%; bottom:-1%; }
+  /* papan tulis di kanan Ibu Rara, di ATAS kepala murid (gak ketutupan),
+     kakinya di belakang murid */
+  .papan{ left:34%; top:28%; width:65%; bottom:-1%; }
   .papan-judul{ font-size:5cqw; }
   .papan.ada-contoh .papan-judul{ font-size:3.9cqw; }
-  .papan-bidang{ height:58%; border-width:1.6cqw; }
+  .papan-isi{ inset:17% 6% 4%; } /* papan HP lebih pendek -> ruang contoh dimaksimalkan */
+  .papan-bidang{ height:51%; border-width:1.6cqw; }
   .papan-baki{ bottom:calc(-1.6cqw - 5%); height:7%; }
   .papan-kaki{ top:45%; width:4.5%; }
   .papan-kaki.kiri{ left:9%; transform:rotate(3deg); }
@@ -413,19 +427,21 @@ body.kamera .comic-controls{ position:relative; z-index:6; }
   .adegan-label{ font-size:3cqw; }
   .meja span{ font-size:2.4cqw; }
   .kerlip{ font-size:3.2cqw; }
+  .bintang-hidup{ width:36%; }
   .cap-silang{ font-size:8cqw; }
   .piala{ font-size:6.5cqw; }
   .kertas-nilai{ font-size:3.6cqw; }
   .mahkota-bintang{ font-size:4.5cqw; }
   /* adegan Pengantar / Personifikasi / Hiperbola */
-  .kartu-kalimat{ font-size:2.7cqw; }
+  .adegan-banding{ gap:3%; }
+  .kartu-kalimat{ font-size:2.7cqw; padding:.25em .6em; }
   .kartu-kalimat.is-majas{ font-size:3cqw; }
   .panah-ubah, .bisikan{ font-size:2.5cqw; }
   .daun{ font-size:3.2cqw; }
   /* papan HP lebih lebar -> Keke & angin lebih besar */
   .keke-dengar{ right:2%; height:96%; }
-  .angin-wajah{ top:20%; width:62%; }
-  .hembus{ left:58%; top:38%; width:14%; }
+  .angin-wajah{ top:8%; width:46%; }
+  .hembus{ left:49%; top:34%; width:16%; }
   .bisikan{ right:20%; top:2%; }
   .hitungan b{ font-size:7cqw; }
   .hitungan small{ font-size:2.2cqw; }
@@ -440,9 +456,6 @@ body.kamera .comic-controls{ position:relative; z-index:6; }
   .dunia, body.kamera::before{ transition:none; }
 }
 
-/* kalimat sangat panjang (lebih dari ±150 huruf, diatur js/materi.js):
-   huruf sedikit dikecilkan biar tetap muat di balon kata, terutama di HP */
-.speech-bubble.is-panjang .speech-text > span{ font-size:.88em; }
 
 /* ---------- tombol "Mulai Belajar" di papan tulis (di bawah "Ayo Belajar!") ---------- */
 .papan-mulai{
